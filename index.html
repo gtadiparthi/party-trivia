@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Party Trivia Night! 🎉</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="games.js"></script>
+  <style>
+    body { font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; }
+    .bar { transition: width 0.35s ease; }
+    @keyframes pop { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pop { animation: pop 0.25s ease-out; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 via-fuchsia-50 to-amber-100 min-h-screen text-slate-800">
+
+<!-- ======================================================================
+     ⚙️ CONFIGURATION — Firebase & Scoring
+====================================================================== -->
+<script>
+  // Reuses the existing Firebase Realtime Database project.
+  // Nested under "game/party_trivia" so existing "game" DB rules work out of the box
+  // without colliding with the Baby Shower game at "game".
+  const firebaseConfig = {
+    apiKey: "AIzaSyDK2EvooD-uWT5z2uLG0nYb1wTuzT0lIww",
+    authDomain: "baby-shower-quiz-f9d89.firebaseapp.com",
+    databaseURL: "https://baby-shower-quiz-f9d89-default-rtdb.firebaseio.com",
+    projectId: "baby-shower-quiz-f9d89",
+    storageBucket: "baby-shower-quiz-f9d89.firebasestorage.app",
+    messagingSenderId: "831212149960",
+    appId: "1:831212149960:web:43d551d4a78707525f19fd"
+  };
+
+  const SCORING = { BASE: 100, MAX_BONUS: 100, DEFAULT_TIME_LIMIT_SEC: 20 };
+  const GAME_PATH = "game/party_trivia";
+</script>
+
+<!-- ========================= PLAYER VIEW ========================= -->
+<div id="player-view" class="hidden max-w-md mx-auto p-4 pb-12">
+  <div class="flex items-center justify-between mt-3 mb-4">
+    <div>
+      <h1 class="text-2xl font-extrabold leading-tight">🎉 Party Trivia</h1>
+      <p class="text-slate-500 text-xs">Kids &amp; Adults Game Night</p>
+    </div>
+    <div id="p-header-badge" class="hidden bg-white/90 rounded-full px-3 py-1.5 shadow-sm text-xs font-bold flex items-center gap-2">
+      <span id="p-header-name" class="text-indigo-700"></span>
+      <span class="text-slate-300">|</span>
+      <span><span id="p-header-score">0</span> pts</span>
+    </div>
+  </div>
+
+  <!-- Join screen -->
+  <div id="p-join" class="hidden bg-white rounded-2xl shadow-lg p-6 pop">
+    <h2 class="text-xl font-extrabold mb-1">Jump in!</h2>
+    <p class="text-slate-500 text-sm mb-4">Enter your name or team nickname to play on your phone.</p>
+    <label class="block font-semibold text-sm mb-1.5" for="p-name-input">Your name</label>
+    <input id="p-name-input" type="text" maxlength="20" placeholder="e.g. Arjun or Team Rocket"
+      class="w-full border-2 border-slate-200 rounded-xl px-4 py-3 text-lg focus:outline-none focus:border-indigo-500" />
+    <button id="p-join-btn"
+      class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-lg rounded-xl py-3.5 shadow transition">
+      Join the game 🚀
+    </button>
+    <p id="p-join-error" class="hidden text-red-500 text-sm mt-2"></p>
+  </div>
+
+  <!-- Waiting screen -->
+  <div id="p-wait" class="hidden bg-white rounded-2xl shadow-lg p-7 text-center pop">
+    <div id="p-wait-emoji" class="text-5xl mb-3">🎮</div>
+    <p class="text-xl font-extrabold">You're in, <span id="p-wait-name"></span>!</p>
+    <p class="text-slate-500 text-sm mt-1">Waiting for the host to start…</p>
+    <div id="p-wait-pack" class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4 text-left">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Up next</span>
+        <span id="p-wait-audience" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+      </div>
+      <p id="p-wait-pack-title" class="font-extrabold text-base text-slate-800"></p>
+      <p id="p-wait-pack-meta" class="text-xs text-slate-500 mt-0.5"></p>
+    </div>
+  </div>
+
+  <!-- Question screen -->
+  <div id="p-question" class="hidden pop">
+    <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+      <span>Round <span id="p-round-num"></span> of <span id="p-round-total"></span></span>
+      <span id="p-category" class="bg-white/80 text-indigo-700 px-2.5 py-0.5 rounded-full shadow-sm"></span>
+      <span class="font-mono bg-white px-2.5 py-0.5 rounded-full shadow-sm">⏱ <span id="p-timer">0</span>s</span>
+    </div>
+    <div class="w-full bg-white/70 rounded-full h-2 mb-3 overflow-hidden shadow-inner">
+      <div id="p-timer-bar" class="bar bg-indigo-500 h-2 rounded-full" style="width:100%"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-4 mb-4">
+      <img id="p-image" class="hidden w-full max-h-[34vh] object-contain rounded-xl bg-slate-50 mb-3" alt="Question visual" />
+      <p id="p-question-text" class="text-lg font-extrabold text-slate-800 leading-snug text-center"></p>
+    </div>
+
+    <div id="p-options" class="grid grid-cols-1 gap-2.5"></div>
+
+    <div id="p-locked" class="hidden text-center bg-white rounded-2xl shadow-lg p-6 mt-3 pop">
+      <div class="text-4xl mb-2">🔒</div>
+      <p class="text-lg font-extrabold">Answer locked in!</p>
+      <p id="p-locked-choice" class="text-slate-500 text-sm mt-1"></p>
+    </div>
+  </div>
+
+  <!-- Reveal screen -->
+  <div id="p-reveal" class="hidden text-center pop">
+    <div id="p-result-card" class="rounded-2xl shadow-lg p-6 text-white">
+      <div id="p-result-emoji" class="text-5xl mb-2"></div>
+      <p id="p-result-text" class="text-2xl font-extrabold"></p>
+      <p id="p-result-points" class="text-sm font-bold mt-1 opacity-95"></p>
+      <p id="p-result-answer" class="mt-2 text-sm opacity-90"></p>
+    </div>
+
+    <div id="p-funfact-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 mt-3 text-left">
+      <p class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-1">💡 Fun Fact</p>
+      <p id="p-funfact" class="text-sm text-slate-700"></p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-4 mt-3">
+      <p class="text-slate-500 text-xs uppercase font-bold tracking-wider">Your total score</p>
+      <p class="text-3xl font-extrabold text-slate-800 mt-0.5"><span id="p-score">0</span> pts</p>
+      <p class="text-slate-500 text-sm mt-1">Rank: <span id="p-rank" class="font-bold text-indigo-600">—</span></p>
+    </div>
+  </div>
+
+  <!-- Game over screen -->
+  <div id="p-gameover" class="hidden text-center pop">
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="text-5xl mb-2">🏆</div>
+      <p class="text-2xl font-extrabold mb-1">Game Over!</p>
+      <p id="p-final-pack" class="text-xs font-bold text-indigo-600 mb-2"></p>
+      <p class="text-slate-500 text-sm">You scored <span id="p-final-score" class="font-extrabold text-slate-800">0</span> pts — rank <span id="p-final-rank" class="font-extrabold text-slate-800">—</span></p>
+      <ol id="p-final-board" class="mt-4 text-left space-y-1.5"></ol>
+      <p class="text-xs text-slate-400 mt-4">Stay on this page — the host can start the next game right away!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= HOST VIEW ========================= -->
+<div id="host-view" class="hidden max-w-7xl mx-auto p-6">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold">🎉 Party Trivia — Host</h1>
+      <p id="h-active-pack-label" class="text-sm text-slate-500 font-semibold mt-0.5"></p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="h-sound-btn" class="bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm border border-slate-200">
+        🔊 Sound On
+      </button>
+      <button id="h-back-lobby-btn" class="hidden bg-white hover:bg-slate-50 text-indigo-700 font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm border border-indigo-200">
+        Switch Game
+      </button>
+      <button id="h-reset-btn" class="text-sm text-red-500 hover:text-red-700 font-semibold underline px-2 py-1">
+        Full Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Lobby + Game Selector -->
+  <div id="h-lobby" class="hidden space-y-6">
+    <div class="grid lg:grid-cols-3 gap-6">
+      <!-- Game Pack Picker (2 cols) -->
+      <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-extrabold">1. Choose a Trivia Pack</h2>
+          <span class="text-xs text-slate-400 font-semibold">Edit packs anytime in <code class="bg-slate-100 px-1.5 py-0.5 rounded">games.js</code></span>
+        </div>
+        <div id="h-pack-grid" class="grid sm:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Join & Lobby Players (1 col) -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold mb-2">2. Players Join</h2>
+          <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-2.5">
+            <p id="h-join-url" class="text-sm font-mono break-all select-all flex-1 text-slate-700"></p>
+            <button id="h-copy-btn" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">
+              Copy
+            </button>
+          </div>
+          <p class="text-slate-500 mt-2 text-xs">Players open this link on their phone (or a second browser tab) to join.</p>
+
+          <div class="mt-5">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+              In the lobby (<span id="h-player-count">0</span>)
+            </h3>
+            <div id="h-player-list" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto"></div>
+            <p id="h-no-players" class="text-sm text-slate-400 italic">Waiting for players to join…</p>
+          </div>
+        </div>
+
+        <button id="h-start-btn"
+          class="w-full mt-6 bg-green-600 hover:bg-green-700 text-white font-extrabold text-xl rounded-xl py-4 shadow-md disabled:opacity-40 disabled:cursor-not-allowed transition">
+          Start Game ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question / Live Votes -->
+  <div id="h-question" class="hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-extrabold bg-white rounded-xl px-4 py-1.5 shadow-sm">
+          Round <span id="h-round-num"></span> / <span id="h-round-total"></span>
+        </span>
+        <span id="h-category" class="text-sm font-bold bg-indigo-600 text-white rounded-full px-3.5 py-1"></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-mono font-bold bg-white rounded-xl px-4 py-1.5 shadow-sm">
+          ⏱ <span id="h-timer">0</span>s
+        </span>
+      </div>
+    </div>
+
+    <div class="w-full bg-white/70 rounded-full h-3 mb-5 overflow-hidden shadow-inner">
+      <div id="h-timer-bar" class="bar bg-indigo-500 h-3 rounded-full" style="width:100%"></div>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-6 items-start">
+      <!-- Question + Optional Image + Answer Cards -->
+      <div class="lg:col-span-3 space-y-4">
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <img id="h-image" class="hidden w-full max-h-[42vh] object-contain rounded-xl bg-slate-50 mb-4" alt="Question visual" />
+          <h2 id="h-question-text" class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-snug text-center"></h2>
+        </div>
+        <div id="h-option-preview" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Live Votes Chart -->
+      <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-extrabold text-lg">Live Responses</h3>
+          <span class="font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full text-sm">
+            <span id="h-vote-count">0</span> / <span id="h-vote-total">0</span> voted
+          </span>
+        </div>
+        <div id="h-chart" class="space-y-4"></div>
+        <button id="h-reveal-btn"
+          class="w-full mt-6 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xl rounded-xl py-4 shadow transition">
+          Reveal Answer ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reveal + Leaderboard -->
+  <div id="h-reveal" class="hidden">
+    <div class="grid lg:grid-cols-5 gap-6 items-start">
+      <div class="lg:col-span-3 space-y-4">
+        <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+          <img id="h-reveal-image" class="hidden w-full max-h-[34vh] object-contain rounded-xl bg-slate-50 mb-4" alt="Question visual" />
+          <p id="h-reveal-question" class="text-slate-500 font-semibold text-base mb-2"></p>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Correct Answer</p>
+          <p id="h-reveal-answer" class="text-3xl md:text-4xl font-extrabold text-green-600 mt-1"></p>
+
+          <div id="h-reveal-funfact-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 mt-4 text-left">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-0.5">💡 Fun Fact</p>
+            <p id="h-reveal-funfact" class="text-sm text-slate-700 font-medium"></p>
+          </div>
+
+          <div id="h-reveal-chart" class="space-y-2.5 mt-5 text-left"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+        <h2 class="text-xl font-extrabold mb-3">🏆 Leaderboard</h2>
+        <ol id="h-leaderboard" class="space-y-2"></ol>
+        <button id="h-next-btn"
+          class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xl rounded-xl py-4 shadow transition">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Podium -->
+  <div id="h-gameover" class="hidden text-center">
+    <div class="bg-white rounded-2xl shadow-lg p-8 md:p-10 max-w-3xl mx-auto pop">
+      <div class="text-6xl mb-2">🎉🏆🎉</div>
+      <h2 class="text-3xl font-extrabold mb-1">Final Results!</h2>
+      <p id="h-final-pack" class="text-sm font-bold text-indigo-600 mb-6"></p>
+
+      <!-- Top 3 Podium -->
+      <div id="h-podium" class="grid grid-cols-3 gap-3 items-end max-w-lg mx-auto mb-8"></div>
+
+      <ol id="h-final-board" class="space-y-2 text-left max-w-md mx-auto mb-8"></ol>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="h-play-again-btn"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg px-6 py-3.5 rounded-xl shadow transition">
+          🎮 Play Another Game (Keep Players)
+        </button>
+        <button id="h-replay-same-btn"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg px-6 py-3.5 rounded-xl shadow transition">
+          🔁 Replay This Pack
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Config error banner -->
+<div id="config-error" class="hidden max-w-xl mx-auto mt-20 bg-red-50 border-2 border-red-300 rounded-2xl p-8 text-center">
+  <p class="text-2xl font-bold text-red-600 mb-2">⚠️ Setup Error</p>
+  <p id="config-error-msg" class="text-slate-600"></p>
+</div>
+
+<script>
+/* ======================================================================
+   APP LOGIC
+====================================================================== */
+
+const isHost = new URLSearchParams(location.search).get("view") === "host";
+const PACK_IDS = Object.keys(typeof GAME_PACKS !== "undefined" ? GAME_PACKS : {});
+const DEFAULT_PACK_ID = PACK_IDS.includes("family") ? "family" : (PACK_IDS[0] || "");
+
+if (!PACK_IDS.length) {
+  document.getElementById("config-error").classList.remove("hidden");
+  document.getElementById("config-error-msg").textContent = "No game packs found in games.js.";
+  throw new Error("Missing GAME_PACKS");
+}
+
+if (!firebaseConfig || firebaseConfig.apiKey === "PASTE_YOUR_API_KEY") {
+  document.getElementById("config-error").classList.remove("hidden");
+  document.getElementById("config-error-msg").textContent = "Paste your Firebase config in index.html.";
+  throw new Error("Firebase config missing");
+}
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const TS = firebase.database.ServerValue.TIMESTAMP;
+
+const stateRef   = db.ref(`${GAME_PATH}/state`);
+const playersRef = db.ref(`${GAME_PATH}/players`);
+const votesRef   = db.ref(`${GAME_PATH}/votes`);
+const scoredRef  = db.ref(`${GAME_PATH}/scored`);
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => $(id).classList.remove("hidden");
+const hide = (id) => $(id).classList.add("hidden");
+
+const OPTION_STYLES = [
+  { color: "bg-red-500 hover:bg-red-600",       bgSolid: "bg-red-500",    shape: "▲" },
+  { color: "bg-blue-500 hover:bg-blue-600",     bgSolid: "bg-blue-500",   shape: "◆" },
+  { color: "bg-amber-500 hover:bg-amber-600",   bgSolid: "bg-amber-500",  shape: "●" },
+  { color: "bg-emerald-600 hover:bg-emerald-700", bgSolid: "bg-emerald-600", shape: "■" },
+];
+const BAR_COLORS = OPTION_STYLES.map((s) => s.bgSolid);
+
+let gameState = null;
+let players = {};
+let serverOffsetMs = 0;
+
+db.ref(".info/serverTimeOffset").on("value", (snap) => {
+  serverOffsetMs = snap.val() || 0;
+});
+
+function getActivePack(state = gameState) {
+  const pid = state && state.packId && GAME_PACKS[state.packId] ? state.packId : DEFAULT_PACK_ID;
+  return GAME_PACKS[pid];
+}
+
+function getTimeLimit(pack, q) {
+  return (q && q.timeLimit) || (pack && pack.timeLimit) || SCORING.DEFAULT_TIME_LIMIT_SEC;
+}
+
+function computePoints(answeredAt, startAt, timeLimitSec) {
+  const windowMs = timeLimitSec * 1000;
+  const elapsed = Math.max(0, (answeredAt || startAt) - startAt);
+  const bonus = Math.max(0, Math.round(SCORING.MAX_BONUS * (1 - elapsed / windowMs)));
+  return SCORING.BASE + bonus;
+}
+
+function sortedLeaderboard() {
+  return Object.entries(players)
+    .map(([id, p]) => ({ id, name: p.name, score: p.score || 0 }))
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+}
+
+/* ======================================================================
+   WEB AUDIO SOUND EFFECTS (Host only, synthesized, zero external files)
+====================================================================== */
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function playTone(freq, duration = 0.14, type = "sine", delay = 0, gainVal = 0.08) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const start = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(gainVal, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
+}
+
+function sfxStartRound() {
+  playTone(523.25, 0.12, "triangle", 0);
+  playTone(659.25, 0.12, "triangle", 0.09);
+  playTone(783.99, 0.18, "triangle", 0.18);
+}
+
+function sfxTick() {
+  playTone(880, 0.06, "sine", 0, 0.04);
+}
+
+function sfxReveal() {
+  playTone(523.25, 0.15, "triangle", 0);
+  playTone(659.25, 0.15, "triangle", 0.08);
+  playTone(783.99, 0.25, "triangle", 0.16);
+  playTone(1046.5, 0.35, "triangle", 0.24);
+}
+
+function sfxGameOver() {
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+    playTone(f, 0.22, "triangle", idx * 0.1, 0.09);
+  });
+}
+
+/* ======================================================================
+   SHARED TIMER BAR HELPER
+====================================================================== */
+function updateTimerUI(timerEl, barEl, startAt, timeLimitSec) {
+  if (!startAt) return timeLimitSec;
+  const serverNow = Date.now() + serverOffsetMs;
+  const elapsed = Math.max(0, (serverNow - startAt) / 1000);
+  const remaining = Math.max(0, Math.ceil(timeLimitSec - elapsed));
+  const pct = Math.max(0, Math.min(100, ((timeLimitSec - elapsed) / timeLimitSec) * 100));
+
+  timerEl.textContent = remaining;
+  barEl.style.width = `${pct}%`;
+  barEl.className = `bar h-full rounded-full ${
+    remaining <= 4 ? "bg-red-500" : remaining <= 8 ? "bg-amber-500" : "bg-indigo-500"
+  }`;
+  return remaining;
+}
+
+/* ======================================================================
+   LIVE LISTENERS
+====================================================================== */
+playersRef.on("value", (snap) => {
+  players = snap.val() || {};
+  if (isHost) renderHost();
+  else renderPlayerScorePanel();
+});
+
+stateRef.on("value", (snap) => {
+  gameState = snap.val() || { status: "lobby", packId: DEFAULT_PACK_ID, round: -1 };
+  if (isHost) renderHost();
+  else renderPlayer();
+});
+
+/* ======================================================================
+   PLAYER VIEW
+====================================================================== */
+let playerId   = localStorage.getItem("pt_playerId");
+let playerName = localStorage.getItem("pt_playerName");
+let votedKey   = null;
+let playerTimerInterval = null;
+let lastRenderedPlayerKey = null;
+
+if (!isHost) {
+  show("player-view");
+
+  $("p-join-btn").addEventListener("click", joinGame);
+  $("p-name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") joinGame(); });
+
+  if (playerId) {
+    playersRef.child(playerId).once("value").then((snap) => {
+      if (!snap.exists()) {
+        playerId = null;
+        playerName = null;
+        localStorage.removeItem("pt_playerId");
+        localStorage.removeItem("pt_playerName");
+        renderPlayer();
+      } else {
+        playerName = snap.val().name || playerName;
+        renderPlayerScorePanel();
+      }
+    });
+  }
+}
+
+function joinGame() {
+  const name = $("p-name-input").value.trim();
+  if (!name) {
+    $("p-join-error").textContent = "Please enter your name!";
+    show("p-join-error");
+    return;
+  }
+  hide("p-join-error");
+  const ref = playersRef.push();
+  ref.set({ name, score: 0, joinedAt: TS })
+    .then(() => {
+      playerId = ref.key;
+      playerName = name;
+      localStorage.setItem("pt_playerId", playerId);
+      localStorage.setItem("pt_playerName", name);
+      renderPlayer();
+      renderPlayerScorePanel();
+    })
+    .catch((err) => {
+      $("p-join-error").textContent = "Couldn't join: " + err.message;
+      show("p-join-error");
+    });
+}
+
+function stopPlayerTimer() {
+  if (playerTimerInterval) {
+    clearInterval(playerTimerInterval);
+    playerTimerInterval = null;
+  }
+}
+
+function renderPlayer() {
+  if (isHost || gameState === null) return;
+  ["p-join", "p-wait", "p-question", "p-reveal", "p-gameover"].forEach(hide);
+
+  if (!playerId) {
+    hide("p-header-badge");
+    stopPlayerTimer();
+    show("p-join");
+    return;
+  }
+
+  show("p-header-badge");
+  renderPlayerScorePanel();
+
+  const { status, round } = gameState;
+  const pack = getActivePack();
+
+  if (!status || status === "lobby") {
+    stopPlayerTimer();
+    lastRenderedPlayerKey = null;
+    votedKey = null;
+    $("p-wait-name").textContent = playerName || "Player";
+    $("p-wait-emoji").textContent = pack.emoji;
+    $("p-wait-pack-title").textContent = `${pack.emoji} ${pack.title}`;
+    $("p-wait-audience").textContent = pack.audience;
+    $("p-wait-audience").className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${pack.badgeColor}`;
+    $("p-wait-pack-meta").textContent = `${pack.rounds.length} questions · ${pack.timeLimit}s per round`;
+    show("p-wait");
+  } else if (status === "question") {
+    renderPlayerQuestion(pack, round);
+  } else if (status === "reveal") {
+    stopPlayerTimer();
+    renderPlayerReveal(pack, round);
+  } else if (status === "gameover") {
+    stopPlayerTimer();
+    renderPlayerGameOver(pack);
+  }
+}
+
+function renderPlayerQuestion(pack, round) {
+  const q = pack.rounds[round];
+  if (!q) return;
+
+  const roundKey = `${pack.id}:${round}:${gameState.questionStartAt || 0}`;
+  $("p-round-num").textContent = round + 1;
+  $("p-round-total").textContent = pack.rounds.length;
+  if (q.category) {
+    $("p-category").textContent = q.category;
+    show("p-category");
+  } else {
+    hide("p-category");
+  }
+
+  if (q.image) {
+    $("p-image").src = q.image;
+    show("p-image");
+  } else {
+    hide("p-image");
+  }
+  $("p-question-text").textContent = q.question;
+
+  const limit = getTimeLimit(pack, q);
+  stopPlayerTimer();
+  updateTimerUI($("p-timer"), $("p-timer-bar"), gameState.questionStartAt, limit);
+  playerTimerInterval = setInterval(() => {
+    updateTimerUI($("p-timer"), $("p-timer-bar"), gameState.questionStartAt, limit);
+  }, 250);
+
+  show("p-question");
+
+  if (lastRenderedPlayerKey === roundKey) return;
+  lastRenderedPlayerKey = roundKey;
+
+  const optionsEl = $("p-options");
+  optionsEl.innerHTML = "";
+  hide("p-locked");
+
+  votesRef.child(`${round}/${playerId}`).once("value").then((snap) => {
+    if (snap.exists() || votedKey === roundKey) {
+      const existing = snap.val();
+      optionsEl.innerHTML = "";
+      $("p-locked-choice").textContent = existing && q.options[existing.choice]
+        ? `You picked: ${q.options[existing.choice]}`
+        : "Fingers crossed…";
+      show("p-locked");
+      return;
+    }
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = `${OPTION_STYLES[i].color} text-white font-bold text-base rounded-xl py-4 px-4 shadow flex items-center gap-3 text-left active:scale-[0.98] transition`;
+      btn.innerHTML = `<span class="text-xl shrink-0">${OPTION_STYLES[i].shape}</span><span class="leading-snug">${escapeHtml(opt)}</span>`;
+      btn.addEventListener("click", () => castVote(round, i, roundKey, opt));
+      optionsEl.appendChild(btn);
+    });
+  });
+}
+
+function castVote(round, choice, roundKey, label) {
+  if (votedKey === roundKey) return;
+  votedKey = roundKey;
+  votesRef.child(`${round}/${playerId}`).set({ choice, name: playerName, answeredAt: TS })
+    .then(() => {
+      $("p-options").innerHTML = "";
+      $("p-locked-choice").textContent = `You picked: ${label}`;
+      show("p-locked");
+    })
+    .catch(() => { votedKey = null; });
+}
+
+function renderPlayerReveal(pack, round) {
+  const q = pack.rounds[round];
+  if (!q) return;
+  show("p-reveal");
+
+  votesRef.child(`${round}/${playerId}`).once("value").then((snap) => {
+    const vote = snap.val();
+    const card = $("p-result-card");
+    const correctName = q.options[q.correct];
+    const limit = getTimeLimit(pack, q);
+
+    if (vote && vote.choice === q.correct) {
+      const pts = computePoints(vote.answeredAt, gameState.questionStartAt || 0, limit);
+      card.className = "rounded-2xl shadow-lg p-6 text-white bg-emerald-500";
+      $("p-result-emoji").textContent = "🎉";
+      $("p-result-text").textContent = "Correct!";
+      $("p-result-points").textContent = `+${pts} pts`;
+      $("p-result-answer").textContent = `Answer: ${correctName}`;
+    } else if (vote) {
+      card.className = "rounded-2xl shadow-lg p-6 text-white bg-rose-500";
+      $("p-result-emoji").textContent = "😅";
+      $("p-result-text").textContent = "Not quite!";
+      $("p-result-points").textContent = "+0 pts";
+      $("p-result-answer").textContent = `It was "${correctName}" — you picked "${q.options[vote.choice]}".`;
+    } else {
+      card.className = "rounded-2xl shadow-lg p-6 text-white bg-slate-500";
+      $("p-result-emoji").textContent = "⏰";
+      $("p-result-text").textContent = "No answer!";
+      $("p-result-points").textContent = "+0 pts";
+      $("p-result-answer").textContent = `Correct answer: ${correctName}`;
+    }
+
+    if (q.funFact) {
+      $("p-funfact").textContent = q.funFact;
+      show("p-funfact-box");
+    } else {
+      hide("p-funfact-box");
+    }
+
+    renderPlayerScorePanel();
+  });
+}
+
+function renderPlayerScorePanel() {
+  if (isHost || !playerId) return;
+  const board = sortedLeaderboard();
+  const me = board.find((p) => p.id === playerId);
+  const rank = board.findIndex((p) => p.id === playerId) + 1;
+  if (!me) return;
+  $("p-header-name").textContent = me.name;
+  $("p-header-score").textContent = me.score;
+  $("p-score").textContent = me.score;
+  $("p-rank").textContent = rank ? `#${rank} of ${board.length}` : "—";
+  $("p-final-score").textContent = me.score;
+  $("p-final-rank").textContent = rank ? `#${rank}` : "—";
+}
+
+function renderPlayerGameOver(pack) {
+  show("p-gameover");
+  $("p-final-pack").textContent = `${pack.emoji} ${pack.title}`;
+  renderPlayerScorePanel();
+  const board = sortedLeaderboard().slice(0, 10);
+  $("p-final-board").innerHTML = board.map((p, i) =>
+    `<li class="flex justify-between bg-slate-50 rounded-xl px-3.5 py-2 text-sm ${p.id === playerId ? "ring-2 ring-indigo-400 bg-indigo-50" : ""}">
+       <span class="font-semibold">${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${escapeHtml(p.name)}</span>
+       <span class="font-extrabold">${p.score}</span>
+     </li>`).join("");
+}
+
+/* ======================================================================
+   HOST VIEW
+====================================================================== */
+let currentVotes = {};
+let votesListenerRound = null;
+let hostTimerInterval = null;
+let lastHostRoundPlayed = null;
+let lastHostTickSec = null;
+let lastHostGameOverPlayed = false;
+
+if (isHost) {
+  show("host-view");
+  const playerUrl = location.origin + location.pathname;
+  $("h-join-url").textContent = playerUrl;
+
+  $("h-copy-btn").addEventListener("click", () => {
+    navigator.clipboard.writeText(playerUrl).then(() => {
+      $("h-copy-btn").textContent = "Copied!";
+      setTimeout(() => { $("h-copy-btn").textContent = "Copy"; }, 1600);
+    }).catch(() => {});
+  });
+
+  $("h-sound-btn").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    $("h-sound-btn").textContent = soundEnabled ? "🔊 Sound On" : "🔇 Muted";
+    if (soundEnabled) ensureAudio();
+  });
+
+  $("h-start-btn").addEventListener("click", () => {
+    ensureAudio();
+    startRound(0);
+  });
+  $("h-reveal-btn").addEventListener("click", revealAnswer);
+  $("h-next-btn").addEventListener("click", nextRound);
+  $("h-back-lobby-btn").addEventListener("click", () => {
+    if (confirm("End current game and return to the game selector? Player names will be kept.")) {
+      playAnotherGame(getActivePack().id);
+    }
+  });
+  $("h-play-again-btn").addEventListener("click", () => playAnotherGame(getActivePack().id));
+  $("h-replay-same-btn").addEventListener("click", () => replayCurrentPack(getActivePack().id));
+  $("h-reset-btn").addEventListener("click", fullResetGame);
+}
+
+function selectPack(packId) {
+  if (!GAME_PACKS[packId]) return;
+  stateRef.set({ status: "lobby", packId, round: -1 });
+}
+
+function renderHostPackGrid(activePackId) {
+  $("h-pack-grid").innerHTML = PACK_IDS.map((id) => {
+    const p = GAME_PACKS[id];
+    const selected = id === activePackId;
+    return `
+      <button type="button" data-pack-id="${id}"
+        class="text-left rounded-2xl p-4 border-2 transition ${
+          selected
+            ? "border-indigo-600 bg-indigo-50/70 shadow-md ring-2 ring-indigo-200"
+            : "border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-white"
+        }">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-2xl">${p.emoji}</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${p.badgeColor}">${escapeHtml(p.audience)}</span>
+        </div>
+        <h3 class="font-extrabold text-base text-slate-800">${escapeHtml(p.title)}</h3>
+        <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.description)}</p>
+        <div class="flex items-center justify-between mt-3 text-xs font-bold">
+          <span class="text-slate-500">${p.rounds.length} questions · ${p.timeLimit}s</span>
+          <span class="${selected ? "text-indigo-700" : "text-slate-400"}">${selected ? "✓ Selected" : "Select"}</span>
+        </div>
+      </button>`;
+  }).join("");
+
+  $("h-pack-grid").querySelectorAll("button[data-pack-id]").forEach((btn) => {
+    btn.addEventListener("click", () => selectPack(btn.dataset.packId));
+  });
+}
+
+function renderHost() {
+  if (!isHost || gameState === null) return;
+  ["h-lobby", "h-question", "h-reveal", "h-gameover"].forEach(hide);
+
+  const { status, round } = gameState;
+  const pack = getActivePack();
+  $("h-active-pack-label").textContent = `${pack.emoji} ${pack.title} (${pack.audience})`;
+
+  if (!status || status === "lobby") {
+    hide("h-back-lobby-btn");
+    stopVotesListener();
+    stopHostTimer();
+    lastHostRoundPlayed = null;
+    lastHostGameOverPlayed = false;
+
+    show("h-lobby");
+    renderHostPackGrid(pack.id);
+
+    const list = sortedLeaderboard();
+    $("h-player-count").textContent = list.length;
+    $("h-start-btn").disabled = list.length === 0;
+    if (list.length === 0) {
+      show("h-no-players");
+      $("h-player-list").innerHTML = "";
+    } else {
+      hide("h-no-players");
+      $("h-player-list").innerHTML = list.map((p) =>
+        `<span class="bg-indigo-100 text-indigo-800 font-bold text-sm rounded-full px-3.5 py-1 pop">${escapeHtml(p.name)}</span>`).join("");
+    }
+  } else if (status === "question") {
+    show("h-back-lobby-btn");
+    lastHostGameOverPlayed = false;
+    renderHostQuestion(pack, round);
+  } else if (status === "reveal") {
+    show("h-back-lobby-btn");
+    renderHostReveal(pack, round);
+  } else if (status === "gameover") {
+    hide("h-back-lobby-btn");
+    stopVotesListener();
+    stopHostTimer();
+    renderHostGameOver(pack);
+  }
+}
+
+function renderHostQuestion(pack, round) {
+  const q = pack.rounds[round];
+  if (!q) return;
+
+  show("h-question");
+  $("h-round-num").textContent = round + 1;
+  $("h-round-total").textContent = pack.rounds.length;
+
+  if (q.category) {
+    $("h-category").textContent = q.category;
+    show("h-category");
+  } else {
+    hide("h-category");
+  }
+
+  if (q.image) {
+    $("h-image").src = q.image;
+    show("h-image");
+  } else {
+    hide("h-image");
+  }
+  $("h-question-text").textContent = q.question;
+
+  $("h-option-preview").innerHTML = q.options.map((opt, i) => `
+    <div class="${OPTION_STYLES[i].bgSolid} text-white rounded-xl px-4 py-3.5 font-bold flex items-center gap-3 shadow">
+      <span class="text-xl">${OPTION_STYLES[i].shape}</span>
+      <span class="text-base leading-snug">${escapeHtml(opt)}</span>
+    </div>`).join("");
+
+  const roundSoundKey = `${pack.id}:${round}:${gameState.questionStartAt}`;
+  if (lastHostRoundPlayed !== roundSoundKey) {
+    lastHostRoundPlayed = roundSoundKey;
+    lastHostTickSec = null;
+    sfxStartRound();
+  }
+
+  attachVotesListener(pack, round);
+  startHostTimer(getTimeLimit(pack, q));
+  renderHostChart(q, $("h-chart"), false);
+}
+
+function attachVotesListener(pack, round) {
+  if (votesListenerRound === `${pack.id}:${round}`) return;
+  stopVotesListener();
+  currentVotes = {};
+  votesListenerRound = `${pack.id}:${round}`;
+  votesRef.child(String(round)).on("value", (snap) => {
+    currentVotes = snap.val() || {};
+    const activePack = getActivePack();
+    const q = activePack.rounds[round];
+    if (q && gameState && gameState.status === "question" && gameState.round === round) {
+      renderHostChart(q, $("h-chart"), false);
+    }
+  });
+}
+
+function stopVotesListener() {
+  if (votesListenerRound !== null) {
+    const roundStr = votesListenerRound.split(":")[1];
+    votesRef.child(roundStr).off();
+    votesListenerRound = null;
+  }
+}
+
+function renderHostChart(q, container, showCorrect) {
+  const counts = [0, 0, 0, 0];
+  Object.values(currentVotes).forEach((v) => {
+    if (counts[v.choice] !== undefined) counts[v.choice]++;
+  });
+  const total = counts.reduce((a, b) => a + b, 0);
+  const playerCount = Object.keys(players).length;
+  $("h-vote-count").textContent = total;
+  $("h-vote-total").textContent = playerCount;
+
+  container.innerHTML = q.options.map((opt, i) => {
+    const pct = total ? Math.round((counts[i] / total) * 100) : 0;
+    const isCorrect = showCorrect && i === q.correct;
+    return `
+      <div>
+        <div class="flex justify-between text-sm font-bold mb-1 gap-2">
+          <span class="truncate">${OPTION_STYLES[i].shape} ${escapeHtml(opt)} ${isCorrect ? "✅" : ""}</span>
+          <span class="shrink-0">${counts[i]}</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-5 overflow-hidden">
+          <div class="bar ${BAR_COLORS[i]} h-5 rounded-full ${isCorrect ? "ring-4 ring-emerald-300" : ""}" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function startHostTimer(timeLimitSec) {
+  stopHostTimer();
+  const tick = () => {
+    if (!gameState || !gameState.questionStartAt) return;
+    const rem = updateTimerUI($("h-timer"), $("h-timer-bar"), gameState.questionStartAt, timeLimitSec);
+    if (rem > 0 && rem <= 3 && rem !== lastHostTickSec) {
+      lastHostTickSec = rem;
+      sfxTick();
+    }
+  };
+  tick();
+  hostTimerInterval = setInterval(tick, 250);
+}
+
+function stopHostTimer() {
+  if (hostTimerInterval) {
+    clearInterval(hostTimerInterval);
+    hostTimerInterval = null;
+  }
+}
+
+function startRound(round) {
+  const pack = getActivePack();
+  stateRef.set({ status: "question", packId: pack.id, round, questionStartAt: TS });
+}
+
+function revealAnswer() {
+  const pack = getActivePack();
+  const round = gameState.round;
+  const q = pack.rounds[round];
+  if (!q) return;
+
+  const limit = getTimeLimit(pack, q);
+  scoredRef.child(String(round)).transaction((already) => already === null ? true : undefined)
+    .then(({ committed }) => {
+      if (!committed) return;
+      return votesRef.child(String(round)).once("value").then((snap) => {
+        const votes = snap.val() || {};
+        const startAt = gameState.questionStartAt || 0;
+        const updates = {};
+        Object.entries(votes).forEach(([pid, v]) => {
+          if (v.choice !== q.correct || !players[pid]) return;
+          const pts = computePoints(v.answeredAt, startAt, limit);
+          updates[`${pid}/score`] = (players[pid].score || 0) + pts;
+        });
+        return Object.keys(updates).length ? playersRef.update(updates) : null;
+      });
+    })
+    .then(() => {
+      sfxReveal();
+      return stateRef.update({ status: "reveal" });
+    })
+    .catch((err) => alert("Error revealing: " + err.message));
+}
+
+function renderHostReveal(pack, round) {
+  const q = pack.rounds[round];
+  if (!q) return;
+  show("h-reveal");
+  stopHostTimer();
+
+  if (q.image) {
+    $("h-reveal-image").src = q.image;
+    show("h-reveal-image");
+  } else {
+    hide("h-reveal-image");
+  }
+
+  $("h-reveal-question").textContent = q.question;
+  $("h-reveal-answer").textContent = `${q.options[q.correct]} 🎉`;
+
+  if (q.funFact) {
+    $("h-reveal-funfact").textContent = q.funFact;
+    show("h-reveal-funfact-box");
+  } else {
+    hide("h-reveal-funfact-box");
+  }
+
+  votesRef.child(String(round)).once("value").then((snap) => {
+    currentVotes = snap.val() || {};
+    const counts = [0, 0, 0, 0];
+    Object.values(currentVotes).forEach((v) => {
+      if (counts[v.choice] !== undefined) counts[v.choice]++;
+    });
+    const total = counts.reduce((a, b) => a + b, 0) || 1;
+    $("h-reveal-chart").innerHTML = q.options.map((opt, i) => `
+      <div class="flex items-center gap-2 text-sm">
+        <span class="w-40 truncate font-bold ${i === q.correct ? "text-emerald-600" : "text-slate-600"}">
+          ${OPTION_STYLES[i].shape} ${escapeHtml(opt)} ${i === q.correct ? "✅" : ""}
+        </span>
+        <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden">
+          <div class="bar ${BAR_COLORS[i]} h-4" style="width:${Math.round((counts[i] / total) * 100)}%"></div>
+        </div>
+        <span class="w-8 text-right font-bold">${counts[i]}</span>
+      </div>`).join("");
+  });
+
+  renderBoard($("h-leaderboard"), sortedLeaderboard().slice(0, 10), false);
+
+  const isLast = round >= pack.rounds.length - 1;
+  $("h-next-btn").textContent = isLast
+    ? "Show Final Podium 🏆"
+    : `Next Round (${round + 2}/${pack.rounds.length}) ▶`;
+}
+
+function renderHostGameOver(pack) {
+  show("h-gameover");
+  $("h-final-pack").textContent = `${pack.emoji} ${pack.title}`;
+
+  if (!lastHostGameOverPlayed) {
+    lastHostGameOverPlayed = true;
+    sfxGameOver();
+  }
+
+  const board = sortedLeaderboard();
+  const podiumOrder = [
+    { idx: 1, medal: "🥈", height: "h-24", bg: "bg-slate-200 text-slate-800" },
+    { idx: 0, medal: "🥇", height: "h-32", bg: "bg-amber-300 text-amber-950" },
+    { idx: 2, medal: "🥉", height: "h-20", bg: "bg-orange-200 text-orange-950" }
+  ];
+
+  $("h-podium").innerHTML = podiumOrder.map(({ idx, medal, height, bg }) => {
+    const player = board[idx];
+    if (!player) return `<div></div>`;
+    return `
+      <div class="flex flex-col items-center">
+        <p class="font-extrabold text-sm truncate max-w-full px-1">${escapeHtml(player.name)}</p>
+        <p class="text-xs font-bold text-slate-500 mb-1.5">${player.score} pts</p>
+        <div class="w-full ${height} ${bg} rounded-t-2xl flex items-center justify-center text-3xl shadow-inner font-extrabold">
+          ${medal}
+        </div>
+      </div>`;
+  }).join("");
+
+  renderBoard($("h-final-board"), board, true);
+}
+
+function renderBoard(el, board, big) {
+  el.innerHTML = board.map((p, i) =>
+    `<li class="flex justify-between items-center bg-slate-50 rounded-xl px-4 ${big ? "py-3 text-lg" : "py-2"}">
+       <span class="font-bold">${["🥇", "🥈", "🥉"][i] || `<span class="text-slate-400">${i + 1}.</span>`} ${escapeHtml(p.name)}</span>
+       <span class="font-extrabold">${p.score}</span>
+     </li>`).join("");
+}
+
+function nextRound() {
+  const pack = getActivePack();
+  const next = gameState.round + 1;
+  if (next >= pack.rounds.length) {
+    stateRef.update({ status: "gameover" });
+  } else {
+    startRound(next);
+  }
+}
+
+function resetScoresKeepPlayers() {
+  const updates = {};
+  Object.keys(players).forEach((pid) => { updates[`${pid}/score`] = 0; });
+  return Promise.all([
+    Object.keys(updates).length ? playersRef.update(updates) : Promise.resolve(),
+    votesRef.remove(),
+    scoredRef.remove()
+  ]);
+}
+
+function playAnotherGame(packId) {
+  stopVotesListener();
+  stopHostTimer();
+  resetScoresKeepPlayers()
+    .then(() => stateRef.set({ status: "lobby", packId: packId || DEFAULT_PACK_ID, round: -1 }))
+    .catch((err) => alert("Error resetting scores: " + err.message));
+}
+
+function replayCurrentPack(packId) {
+  stopVotesListener();
+  stopHostTimer();
+  resetScoresKeepPlayers()
+    .then(() => stateRef.set({ status: "question", packId: packId || DEFAULT_PACK_ID, round: 0, questionStartAt: TS }))
+    .catch((err) => alert("Error replaying pack: " + err.message));
+}
+
+function fullResetGame() {
+  if (!confirm("Full reset? This removes all joined players, votes, and scores.")) return;
+  stopVotesListener();
+  stopHostTimer();
+  db.ref(GAME_PATH).remove().then(() => location.reload());
+}
+
+/* ---------- utils ---------- */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+</script>
+</body>
+</html>
+

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" rx="28" fill="#020617"/>
+  <!-- Stars -->
+  <circle cx="90" cy="80" r="2" fill="#fff"/>
+  <circle cx="210" cy="50" r="1.5" fill="#e2e8f0"/>
+  <circle cx="680" cy="95" r="2.5" fill="#fde68a"/>
+  <circle cx="720" cy="290" r="2" fill="#fff"/>
+  <circle cx="130" cy="340" r="2" fill="#93c5fd"/>
+  <circle cx="580" cy="380" r="1.5" fill="#fff"/>
+  <!-- Sun glow on left -->
+  <circle cx="40" cy="225" r="75" fill="#f59e0b"/>
+  <circle cx="40" cy="225" r="95" fill="#fbbf24" fill-opacity="0.25"/>
+  <!-- Planets in order (simplified spacing) -->
+  <!-- Mercury -->
+  <circle cx="165" cy="225" r="8" fill="#94a3b8"/>
+  <!-- Venus -->
+  <circle cx="215" cy="225" r="14" fill="#fcd34d"/>
+  <!-- Earth -->
+  <circle cx="275" cy="225" r="15" fill="#3b82f6"/>
+  <!-- Mars -->
+  <circle cx="332" cy="225" r="11" fill="#ef4444"/>
+  <!-- Jupiter (highlighted with ?) -->
+  <circle cx="430" cy="225" r="46" fill="#d97706"/>
+  <ellipse cx="430" cy="212" rx="44" ry="8" fill="#fef3c7" fill-opacity="0.45"/>
+  <ellipse cx="430" cy="236" rx="45" ry="7" fill="#92400e" fill-opacity="0.5"/>
+  <ellipse cx="445" cy="240" rx="14" ry="9" fill="#dc2626"/>
+  <!-- Pointer arrow -->
+  <line x1="430" y1="115" x2="430" y2="165" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="430,174 418,154 442,154" fill="#38bdf8"/>
+  <text x="430" y="98" text-anchor="middle" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="28" font-weight="900">?</text>
+  <!-- Saturn -->
+  <ellipse cx="555" cy="225" rx="52" ry="14" fill="none" stroke="#fde68a" stroke-width="6" transform="rotate(-18 555 225)"/>
+  <circle cx="555" cy="225" r="28" fill="#eab308"/>
+  <!-- Uranus -->
+  <circle cx="655" cy="225" r="19" fill="#67e8f9"/>
+  <!-- Neptune -->
+  <circle cx="725" cy="225" r="18" fill="#2563eb"/>
+  <text x="400" y="398" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Which planet has the Great Red Spot?</text>
+</svg>
+

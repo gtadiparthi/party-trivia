@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" rx="28" fill="#f8fafc"/>
+  <text x="400" y="58" text-anchor="middle" fill="#334155" font-family="system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="2">OPTICAL ILLUSION</text>
+
+  <!-- Top line (length 340: x=230 to x=570) with outward fins -->
+  <text x="140" y="168" text-anchor="middle" fill="#4f46e5" font-family="system-ui, sans-serif" font-size="24" font-weight="800">TOP</text>
+  <line x1="230" y1="160" x2="570" y2="160" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+  <polyline points="265,125 230,160 265,195" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="535,125 570,160 535,195" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom line (exact same length 340: x=230 to x=570) with inward fins -->
+  <text x="140" y="298" text-anchor="middle" fill="#ec4899" font-family="system-ui, sans-serif" font-size="24" font-weight="800">BOTTOM</text>
+  <line x1="230" y1="290" x2="570" y2="290" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+  <polyline points="195,255 230,290 195,325" fill="none" stroke="#ec4899" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="605,255 570,290 605,325" fill="none" stroke="#ec4899" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="400" y="400" text-anchor="middle" fill="#1e293b" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Which dark horizontal line is longer?</text>
+</svg>
+
