@@ -1,24 +1,15 @@
 /**
  * GAME_PACKS — Add, edit, or reorder your trivia packs here!
+ * Every question and image across all packs is unique (zero duplicates).
  *
  * Each pack:
- *   id:          Unique key (letters/numbers/dashes, no spaces)
+ *   id:          Unique key (letters/numbers/underscores/dashes, no spaces)
  *   title:       Shown in the Host game picker and Player waiting room
  *   audience:    Short tag ("Adults", "Kids 10+", "All Ages", etc.)
  *   badgeColor:  Tailwind classes for the audience pill
  *   emoji:       Icon shown on cards
  *   description: 1-line summary
  *   timeLimit:   Seconds for the countdown & speed bonus (default 20)
- *   rounds: [
- *     {
- *       question: "Your question text?",
- *       category: "Optional category pill",
- *       image:    "images/optional-pic.jpg", // omit for text-only questions
- *       options:  ["Option A", "Option B", "Option C", "Option D"],
- *       correct:  0, // index (0-3) of the right answer
- *       funFact:  "Optional 1-liner shown after reveal!"
- *     }
- *   ]
  */
 const GAME_PACKS = {
   tollywood: {
@@ -154,7 +145,7 @@ const GAME_PACKS = {
     audience: "Kids 10+",
     badgeColor: "bg-sky-100 text-sky-800",
     emoji: "🎧",
-    description: "Gaming, Spider-Verse, space, brain teasers, optical illusions & fast science trivia for ages 10+.",
+    description: "Gaming, Spider-Verse, space, brain teasers, optical illusions & fast trivia for ages 10+.",
     timeLimit: 20,
     rounds: [
       {
@@ -189,7 +180,7 @@ const GAME_PACKS = {
         funFact: "Jupiter's Great Red Spot is a giant storm larger than Earth that has raged for centuries!"
       },
       {
-        category: "Science",
+        category: "Chemistry",
         question: "On the periodic table, which element has the chemical symbol Au?",
         options: ["Silver", "Aluminum", "Gold", "Argon"],
         correct: 2,
@@ -286,7 +277,7 @@ const GAME_PACKS = {
     audience: "All Ages",
     badgeColor: "bg-emerald-100 text-emerald-800",
     emoji: "🌟",
-    description: "A level playing field mixing Indian culture, Pixar, cricket, Tollywood hits & visual puzzles!",
+    description: "A level playing field mixing Indian culture, Pixar, cricket, Tollywood & world facts!",
     timeLimit: 20,
     rounds: [
       {
@@ -333,14 +324,6 @@ const GAME_PACKS = {
         funFact: "Pedda Panduga (Makar Sankranti) is celebrated across 3–4 days: Bhogi, Sankranti, and Kanuma!"
       },
       {
-        category: "Brain Teaser",
-        image: "images/puzzle-math-shapes.svg",
-        question: "Can the kids beat the adults on PEMDAS? Solve for ?",
-        options: ["18", "28", "16", "24"],
-        correct: 0,
-        funFact: "10 + 4 × 2 = 10 + 8 = 18! Multiplication comes before addition."
-      },
-      {
         category: "South Indian Food",
         question: "Which popular South Indian breakfast is steamed in round molds and served with sambar and chutney?",
         options: ["Dosa", "Medu Vada", "Idli", "Pesarattu"],
@@ -348,39 +331,11 @@ const GAME_PACKS = {
         funFact: "Soft, fluffy idlis are fermented overnight using rice and urad dal — zero oil needed!"
       },
       {
-        category: "Space",
-        image: "images/puzzle-solar.svg",
-        question: "Which planet has the famous Great Red Spot storm?",
-        options: ["Mars", "Saturn", "Jupiter", "Neptune"],
-        correct: 2,
-        funFact: "Jupiter is the largest planet in our solar system — over 1,300 Earths could fit inside it!"
-      },
-      {
         category: "Animal Kingdom",
         question: "What is the ONLY mammal capable of true, powered flight?",
         options: ["Flying squirrel", "Bat", "Sugar glider", "Ostrich"],
         correct: 1,
         funFact: "Flying squirrels and sugar gliders only glide — bats actually flap wings to fly!"
-      },
-      {
-        category: "World Stage",
-        question: "RRR's \"Naatu Naatu\" made history by winning an Oscar in which category?",
-        options: [
-          "Best International Feature",
-          "Best Original Song",
-          "Best Original Score",
-          "Best Visual Effects"
-        ],
-        correct: 1,
-        funFact: "It was the first song from an Indian feature film to win the Academy Award for Best Original Song!"
-      },
-      {
-        category: "Pattern Puzzle",
-        image: "images/puzzle-sequence.svg",
-        question: "Find the missing number: 2, 6, 12, 20, ?",
-        options: ["28", "30", "32", "36"],
-        correct: 1,
-        funFact: "Pattern: 1×2, 2×3, 3×4, 4×5, 5×6 = 30!"
       },
       {
         category: "Animated Classics",
@@ -397,17 +352,39 @@ const GAME_PACKS = {
         funFact: "Hyderabad is famous for pearls, biryani, Charminar, and HITEC City!"
       },
       {
-        category: "Optical Illusion",
-        image: "images/puzzle-optical-lines.svg",
-        question: "Which horizontal dark line is actually longer?",
-        options: [
-          "Top line is longer",
-          "Bottom line is longer",
-          "Both are the exact same length",
-          "Top is 20% shorter"
-        ],
+        category: "Festivals",
+        question: "Which Telugu New Year festival is famous for a special pachadi combining six tastes (sweet, sour, bitter, tangy, salty, spicy)?",
+        options: ["Sankranti", "Ugadi", "Vinayaka Chavithi", "Dasara"],
+        correct: 1,
+        funFact: "Ugadi Pachadi reminds us that life brings a mix of all six emotions throughout the year!"
+      },
+      {
+        category: "Spices & Food",
+        question: "Which spice, harvested from crocus flower stigmas, is the most expensive spice in the world by weight?",
+        options: ["Cardamom", "Saffron", "Vanilla", "Cinnamon"],
+        correct: 1,
+        funFact: "It takes tens of thousands of hand-picked crocus flowers to make just one pound of saffron!"
+      },
+      {
+        category: "Pixar Magic",
+        question: "In Pixar's Coco, which traditional Mexican holiday is Miguel's family celebrating?",
+        options: ["Cinco de Mayo", "Día de los Muertos", "Las Posadas", "Carnaval"],
+        correct: 1,
+        funFact: "Marigold petals (cempasúchil) bridge the Land of the Living and the Land of the Dead."
+      },
+      {
+        category: "Human Body",
+        question: "How many bones does a typical adult human skeleton have?",
+        options: ["156", "186", "206", "246"],
         correct: 2,
-        funFact: "Your brain gets tricked by the inward vs. outward arrow fins — they are 100% equal!"
+        funFact: "Babies are born with around 270–300 soft bones that gradually fuse into 206 as you grow!"
+      },
+      {
+        category: "World Geography",
+        question: "Which country is home to both kangaroos and the Great Barrier Reef?",
+        options: ["New Zealand", "Australia", "South Africa", "Indonesia"],
+        correct: 1,
+        funFact: "The Great Barrier Reef stretches over 2,300 kilometers off the northeast coast of Australia!"
       }
     ]
   },
@@ -418,90 +395,511 @@ const GAME_PACKS = {
     audience: "Visual Round",
     badgeColor: "bg-purple-100 text-purple-800",
     emoji: "🖼️",
-    description: "Every single round is a visual puzzle, movie clue, landmark, or brain teaser!",
+    description: "Every round is a brand-new visual puzzle, world wonder, emoji clue, or brain trick!",
     timeLimit: 18,
     rounds: [
       {
+        category: "World Wonders",
+        image: "images/vis-tajmahal.svg",
+        question: "Which iconic monument is shown in this sunset silhouette?",
+        options: ["Humayun's Tomb", "Taj Mahal", "Victoria Memorial", "Gol Gumbaz"],
+        correct: 1,
+        funFact: "Built in Agra in the 1600s, the Taj Mahal's white marble changes hue from pink at dawn to milky white at night."
+      },
+      {
         category: "Movie Clue",
-        image: "images/clue-rrr.svg",
-        question: "Guess the blockbuster from these three clues!",
-        options: ["Baahubali 2", "Kalki 2898 AD", "RRR", "Salaar"],
+        image: "images/vis-rebus-lionking.svg",
+        question: "Decode the three clues! Which animated classic is this?",
+        options: ["Madagascar", "The Jungle Book", "The Lion King", "Kung Fu Panda"],
         correct: 2,
-        funFact: "Water (NTR) + Fire (Ram Charan) = RRR!"
+        funFact: "Hakuna Matata! Simba's story at Pride Rock first roared into theaters in 1994."
       },
       {
-        category: "Gaming",
-        image: "images/puzzle-minecraft.svg",
-        question: "Which mega-hit game features this green pixel face?",
-        options: ["Roblox", "Minecraft", "Terraria", "Fortnite"],
-        correct: 1,
-        funFact: "Tsss... watch out before it explodes!"
+        category: "Geometry",
+        image: "images/vis-triangles.svg",
+        question: "Count carefully — how many total triangles can you find in this figure?",
+        options: ["3", "4", "5", "6"],
+        correct: 3,
+        funFact: "3 small triangles + 2 medium (two-part) triangles + 1 large outer triangle = 6!"
       },
       {
-        category: "Landmarks",
-        image: "images/landmark-charminar.svg",
-        question: "Which famous Indian landmark is shown in silhouette?",
-        options: ["Taj Mahal", "Charminar", "India Gate", "Qutub Minar"],
+        category: "European Landmarks",
+        image: "images/vis-eiffel.svg",
+        question: "Which city is famous for this iron tower?",
+        options: ["London", "Paris", "Rome", "Berlin"],
         correct: 1,
-        funFact: "\"Char\" (four) + \"Minar\" (towers) = Charminar!"
+        funFact: "The Eiffel Tower grows about 15 cm taller in summer because heat expands its iron!"
+      },
+      {
+        category: "Stroop Test",
+        image: "images/vis-color-stroop.svg",
+        question: "Don't read the word — what COLOR is the ink drawn in?",
+        options: ["Blue", "Green", "Red", "Yellow"],
+        correct: 1,
+        funFact: "Reading words is automatic for our brains, which makes naming conflicting ink colors tricky!"
+      },
+      {
+        category: "Movie Clue",
+        image: "images/vis-rebus-frozen.svg",
+        question: "Ice magic + sisters + Olaf — name this blockbuster!",
+        options: ["Tangled", "Moana", "Frozen", "Brave"],
+        correct: 2,
+        funFact: "\"Let It Go\" won the Academy Award for Best Original Song!"
+      },
+      {
+        category: "Clock Math",
+        image: "images/vis-clock-angle.svg",
+        question: "At 3:00 sharp, what angle is formed between the hour and minute hands?",
+        options: ["45 degrees", "60 degrees", "90 degrees", "120 degrees"],
+        correct: 2,
+        funFact: "A full circle is 360°, and 3 hours is one-quarter of the 12-hour clock: 360 ÷ 4 = 90°!"
+      },
+      {
+        category: "Dice Logic",
+        image: "images/vis-dice-opposite.svg",
+        question: "Opposite faces on a standard die add up to 7. What number is opposite 4?",
+        options: ["2", "3", "5", "6"],
+        correct: 1,
+        funFact: "Standard six-sided dice always pair 1–6, 2–5, and 3–4 on opposite sides."
+      },
+      {
+        category: "Superhero Clue",
+        image: "images/vis-rebus-spiderman.svg",
+        question: "Which Marvel hero matches all three clues?",
+        options: ["Ant-Man", "Spider-Man", "Iron Man", "Doctor Strange"],
+        correct: 1,
+        funFact: "Whether it's Peter Parker or Miles Morales, New York's rooftops belong to Spider-Man!"
+      },
+      {
+        category: "Space Alignment",
+        image: "images/vis-solar-eclipse.svg",
+        question: "When the Moon lines up directly between the Sun and Earth, what event occurs?",
+        options: ["Lunar Eclipse", "Solar Eclipse", "Meteor Shower", "Aurora Borealis"],
+        correct: 1,
+        funFact: "Even though the Sun is ~400x wider than the Moon, it's also ~400x farther away — making total eclipses possible!"
+      }
+    ]
+  },
+
+  indian_culture: {
+    id: "indian_culture",
+    title: "Indian Food, Cricket & Culture",
+    audience: "All Ages",
+    badgeColor: "bg-orange-100 text-orange-800",
+    emoji: "🍛",
+    description: "Telugu & Indian dishes, iconic cricket moments, ISRO milestones & heritage!",
+    timeLimit: 20,
+    rounds: [
+      {
+        category: "Telugu Breakfast",
+        question: "Crispy Telugu Pesarattu is traditionally made primarily from which lentil/bean?",
+        options: ["Urad dal (black gram)", "Green gram (moong dal)", "Chana dal", "Toor dal"],
+        correct: 1,
+        funFact: "Pesarattu is packed with protein and is often served with ginger chutney (allam pachadi) or upma!"
+      },
+      {
+        category: "Andhra & Telangana",
+        question: "Which tangy leafy green (sorrel leaves) is famous in Andhra/Telangana pachadi and curries?",
+        options: ["Methi", "Gongura", "Palak", "Curry leaves"],
+        correct: 1,
+        funFact: "Gongura (Hibiscus sabdariffa) has such a beloved tang that it's sometimes called the queen of Andhra greens!"
+      },
+      {
+        category: "Sweet Mangoes",
+        question: "Which famous GI-tagged mango variety (often called Benishan) originated in Kurnool district, Andhra Pradesh?",
+        options: ["Alphonso", "Banganapalli", "Langra", "Kesar"],
+        correct: 1,
+        funFact: "Banganapalli mangoes are prized for being sweet, golden-yellow, and completely fiberless!"
+      },
+      {
+        category: "Street Food",
+        question: "What is crispy, hollow \"Pani Puri\" commonly called in Bengal and parts of East India?",
+        options: ["Gupchup", "Puchka", "Batasha", "Chaat"],
+        correct: 1,
+        funFact: "In North India it's Golgappa, in Odisha/Telangana often Gupchup, and in Kolkata it's Puchka!"
+      },
+      {
+        category: "Classical Dance",
+        question: "Which classical Indian dance form originated in a village of the same name in Andhra Pradesh?",
+        options: ["Bharatanatyam", "Kuchipudi", "Kathakali", "Odissi"],
+        correct: 1,
+        funFact: "Kuchipudi blends graceful footwork, expressive storytelling, and sometimes balancing on a brass plate!"
+      },
+      {
+        category: "ISRO Milestone",
+        question: "In August 2023, India's Chandrayaan-3 became the first mission in history to land softly near which region of the Moon?",
+        options: ["Sea of Tranquility", "Lunar North Pole", "Lunar South Pole", "Ocean of Storms"],
+        correct: 2,
+        funFact: "Lander Vikram and rover Pragyan touched down at a spot now named Shiv Shakti Point!"
+      },
+      {
+        category: "Board Games",
+        question: "Modern chess evolved from the ancient 6th-century strategy game \"Chaturanga\". Where did it originate?",
+        options: ["Greece", "Persia", "India", "China"],
+        correct: 2,
+        funFact: "Chaturanga meant \"four divisions of the military\" — infantry, cavalry, elephants, and chariots!"
+      },
+      {
+        category: "Currency",
+        question: "Who designed India's official Rupee symbol (₹), adopted in 2010?",
+        options: ["D. Udaya Kumar", "R. K. Laxman", "Nandan Nilekani", "Raghuram Rajan"],
+        correct: 0,
+        funFact: "The symbol blends the Devanagari letter 'Ra' (र) with the Roman capital 'R'!"
+      },
+      {
+        category: "Cricket History",
+        question: "At which iconic stadium did MS Dhoni hit the winning six in the 2011 Cricket World Cup Final?",
+        options: ["Eden Gardens, Kolkata", "Wankhede Stadium, Mumbai", "M. Chinnaswamy, Bengaluru", "Chepauk, Chennai"],
+        correct: 1,
+        funFact: "India chased down 275 against Sri Lanka at Wankhede on April 2, 2011!"
+      },
+      {
+        category: "Cricket Legends",
+        question: "How many total international centuries (Tests + ODIs combined) did Sachin Tendulkar score in his career?",
+        options: ["71", "85", "100", "112"],
+        correct: 2,
+        funFact: "Sachin scored 51 Test centuries and 49 ODI centuries — the famous \"Hundred of Hundreds\"!"
+      },
+      {
+        category: "Traditional Sports",
+        question: "In which contact team sport must a raider hold their breath or chant the sport's name while tagging opponents?",
+        options: ["Kho-Kho", "Kabaddi", "Mallakhamb", "Sepak Takraw"],
+        correct: 1,
+        funFact: "Pro Kabaddi League turned this ancient Indian sport into a primetime TV sensation!"
+      },
+      {
+        category: "Space HQ",
+        question: "In which Indian city is the headquarters of ISRO (Indian Space Research Organisation) located?",
+        options: ["Hyderabad", "Sriharikota", "Bengaluru", "Thiruvananthapuram"],
+        correct: 2,
+        funFact: "ISRO's headquarters is in Bengaluru, while rockets famously launch from Sriharikota in Andhra Pradesh!"
+      },
+      {
+        category: "Beverages",
+        question: "Traditional South Indian Filter Coffee is famously served frothy in which two-piece metal set?",
+        options: ["Kulhad & saucer", "Davara & tumbler", "Samovar & cup", "Kettle & mug"],
+        correct: 1,
+        funFact: "Pouring back and forth between the steel davara and tumbler cools it slightly and builds that rich foam!"
+      },
+      {
+        category: "Festivals",
+        question: "Which festival of lights celebrates the triumph of light over darkness with clay lamps (diyas) and sweets?",
+        options: ["Holi", "Deepavali (Diwali)", "Onam", "Baisakhi"],
+        correct: 1,
+        funFact: "Deepavali literally means \"row of lighted lamps\" — deepa (lamp) + avali (row)!"
+      }
+    ]
+  },
+
+  music: {
+    id: "music",
+    title: "Telugu & Indian Music Beats",
+    audience: "Adults",
+    badgeColor: "bg-pink-100 text-pink-800",
+    emoji: "🎵",
+    description: "Singers, composers, iconic soundtracks & chartbusters across generations.",
+    timeLimit: 20,
+    rounds: [
+      {
+        category: "Legendary Voice",
+        question: "Which iconic playback singer recorded over 40,000 songs across 16 Indian languages and was fondly called \"Balu\"?",
+        options: ["Ghantasala", "S. P. Balasubrahmanyam", "K. J. Yesudas", "Mano"],
+        correct: 1,
+        funFact: "SPB's voice fit seamlessly across generations—from NTR and ANR to Chiranjeevi, Kamal Haasan, and Salman Khan!"
+      },
+      {
+        category: "Romantic Hit",
+        question: "Who sang the viral chartbuster \"Inkem Inkem Inkem Kaavaale\" from Geetha Govindam (2018)?",
+        options: ["Armaan Malik", "Sid Sriram", "Anurag Kulkarni", "Karthik"],
+        correct: 1,
+        funFact: "Composed by Gopi Sundar, Sid Sriram's soulful vocals made it one of Tollywood's most-streamed songs!"
+      },
+      {
+        category: "Rockstar Composer",
+        question: "Which hit Telugu music director (Arya, Bommarillu, Pushpa) is popularly known as \"DSP\"?",
+        options: ["Devi Sri Prasad", "Deepak Dev", "D. Imman", "Darshan Raval"],
+        correct: 0,
+        funFact: "Devi Sri Prasad won the National Film Award for Best Music Direction for Pushpa: The Rise!"
+      },
+      {
+        category: "Maestro",
+        question: "Which legendary composer known as \"Isaignani\" scored evergreen Telugu classics like Swathi Muthyam and Geethanjali?",
+        options: ["M. S. Viswanathan", "Ilaiyaraaja", "K. V. Mahadevan", "Ramesh Naidu"],
+        correct: 1,
+        funFact: "Ilaiyaraaja has composed over 7,000 songs across more than 1,000 films!"
+      },
+      {
+        category: "Global Oscars",
+        question: "Who won two Academy Awards in 2009 for Slumdog Millionaire (Best Original Score & \"Jai Ho\")?",
+        options: ["A. R. Rahman", "Ilaiyaraaja", "Amit Trivedi", "Shankar-Ehsaan-Loy"],
+        correct: 0,
+        funFact: "A. R. Rahman also scored unforgettable Telugu hits like Ye Maaya Chesave, Roja (dubbed), and Komaram Puli!"
+      },
+      {
+        category: "Viral Sensation",
+        question: "Who composed the worldwide viral song \"Why This Kolaveri Di\" at just 21 years old?",
+        options: ["Yuvan Shankar Raja", "Anirudh Ravichander", "Harris Jayaraj", "S. Thaman"],
+        correct: 1,
+        funFact: "It was Anirudh's debut film soundtrack (for 3, sung by Dhanush) and became India's first YouTube viral megahit!"
+      },
+      {
+        category: "Nightingale",
+        question: "Which celebrated playback singer is called the \"Nightingale of South India\" and has won 6 National Film Awards?",
+        options: ["S. Janaki", "P. Susheela", "K. S. Chithra", "Shreya Ghoshal"],
+        correct: 2,
+        funFact: "K. S. Chithra has sung thousands of beloved Telugu melodies from Padaharella Vayasu era hits to modern classics!"
+      },
+      {
+        category: "Mass & Melody",
+        question: "Who composed the chart-topping albums for Dookudu, Race Gurram, and Guntur Kaaram?",
+        options: ["S. Thaman", "Mani Sharma", "Mickey J. Meyer", "R. P. Patnaik"],
+        correct: 0,
+        funFact: "Thaman started his career as a drummer and actor (Boys) before becoming one of Tollywood's biggest hitmakers!"
+      },
+      {
+        category: "Pushpa Soundtrack",
+        question: "Which romantic song from Pushpa: The Rise features Allu Arjun's famous slipper-drop hook step?",
+        options: ["Saami Saami", "Srivalli", "Eyy Bidda Idhi Naa Adda", "Dakko Dakko Meka"],
+        correct: 1,
+        funFact: "Sung by Sid Sriram in Telugu, \"Srivalli\" crossed hundreds of millions of views worldwide!"
+      },
+      {
+        category: "Wedding & Party Hit",
+        question: "Which catchy Fidaa (2017) wedding song made Sai Pallavi's energetic Telangana folk dance go viral?",
+        options: ["Vachinde", "Hey Pillagaada", "Oosupodu", "Edo Jarugutondi"],
+        correct: 0,
+        funFact: "Madhu Priya's spirited vocals and Shaktikanth Karthick's beat made \"Vachinde\" a staple at every party!"
+      },
+      {
+        category: "Dance Classic",
+        question: "Which K. Viswanath classic stars Kamal Haasan as Balu, a struggling classical dancer, with unforgettable songs like \"Thakita Thadhimi\"?",
+        options: ["Swathi Kiranam", "Sagara Sangamam", "Sirivennela", "Swayamkrushi"],
+        correct: 1,
+        funFact: "Sagara Sangamam (1983) won two National Film Awards for Ilaiyaraaja's music and SPB's singing!"
+      },
+      {
+        category: "Cult Romance",
+        question: "Who composed the dreamy soundtrack for Gautham Menon's Ye Maaya Chesave (2010)?",
+        options: ["Harris Jayaraj", "A. R. Rahman", "Mickey J. Meyer", "Yuvan Shankar Raja"],
+        correct: 1,
+        funFact: "Tracks like \"Ee Hridayam\" and \"Vintunnava\" made Ye Maaya Chesave an instant romantic classic!"
+      }
+    ]
+  },
+
+  science: {
+    id: "science",
+    title: "Science, Space & Tech",
+    audience: "Kids 10+ & Adults",
+    badgeColor: "bg-indigo-100 text-indigo-800",
+    emoji: "🚀",
+    description: "Mind-bending space facts, human biology, physics & tech fundamentals.",
+    timeLimit: 20,
+    rounds: [
+      {
+        category: "Planetary Science",
+        question: "Even though Mercury is closest to the Sun, which is the HOTTEST planet in our solar system?",
+        options: ["Mercury", "Venus", "Mars", "Jupiter"],
+        correct: 1,
+        funFact: "Venus has a thick carbon dioxide atmosphere that traps heat in a runaway greenhouse effect (~465°C)!"
+      },
+      {
+        category: "Speed of Light",
+        question: "Roughly how long does it take sunlight to travel from the Sun to Earth?",
+        options: ["8 seconds", "8 minutes", "8 hours", "8 days"],
+        correct: 1,
+        funFact: "At ~300,000 km/s, sunlight takes about 8 minutes and 20 seconds to reach us!"
+      },
+      {
+        category: "Anatomy",
+        question: "What is the largest organ of the human body by both surface area and weight?",
+        options: ["Liver", "Lungs", "Skin", "Small Intestine"],
+        correct: 2,
+        funFact: "Adult skin covers roughly 2 square meters and acts as your body's first shield!"
+      },
+      {
+        category: "Physics",
+        question: "Why can't sound travel through the vacuum of outer space?",
+        options: [
+          "Space is too cold",
+          "Sound needs particles (a medium) to vibrate through",
+          "Gravity absorbs all sound waves",
+          "Space is too dark"
+        ],
+        correct: 1,
+        funFact: "Unlike light, sound is a mechanical wave — no air or matter means no sound!"
+      },
+      {
+        category: "Chemistry",
+        question: "At standard sea-level pressure, at what temperature does pure water boil?",
+        options: ["90°C (194°F)", "100°C (212°F)", "120°C (248°F)", "212°C (413°F)"],
+        correct: 1,
+        funFact: "High up on mountains where air pressure is lower, water actually boils below 100°C!"
+      },
+      {
+        category: "Computing",
+        question: "Computers store and process all data at the lowest level using binary — which uses which two digits?",
+        options: ["1 and 2", "0 and 1", "0 and 9", "A and B"],
+        correct: 1,
+        funFact: "Each 0 or 1 is one \"bit\", and 8 bits together make 1 byte!"
+      },
+      {
+        category: "Hardware",
+        question: "In computer hardware, what does \"CPU\" stand for?",
+        options: [
+          "Central Processing Unit",
+          "Computer Power Utility",
+          "Core Program Updater",
+          "Control Panel Unit"
+        ],
+        correct: 0,
+        funFact: "Often called the \"brain\" of a computer, modern CPUs execute billions of instructions per second!"
+      },
+      {
+        category: "Biology",
+        question: "During photosynthesis, plants take in sunlight, water, and carbon dioxide to produce sugar and which gas?",
+        options: ["Nitrogen", "Oxygen", "Helium", "Methane"],
+        correct: 1,
+        funFact: "Chlorophyll gives leaves their green color and powers the reaction that makes the oxygen we breathe!"
+      },
+      {
+        category: "Genetics",
+        question: "What famous twisted-ladder shape describes the structure of DNA?",
+        options: ["Triple triangle", "Double helix", "Single spiral", "Mobius ring"],
+        correct: 1,
+        funFact: "If you uncoiled all the DNA inside a single human cell, it would stretch about 2 meters long!"
+      },
+      {
+        category: "Astronomy",
+        question: "What gives Mars its famous reddish-orange color?",
+        options: ["Lava lakes", "Iron oxide (rust) in its soil", "Red clouds", "Copper oceans"],
+        correct: 1,
+        funFact: "Mars is covered in fine iron-oxide dust — literally rust!"
+      },
+      {
+        category: "Cosmology",
+        question: "What does a \"light-year\" actually measure?",
+        options: ["Time", "Distance", "Brightness", "Gravity"],
+        correct: 1,
+        funFact: "One light-year is the distance light travels in a single year — about 9.46 trillion kilometers!"
+      },
+      {
+        category: "Gravity",
+        question: "Gravity on the Moon is roughly what fraction of Earth's gravity?",
+        options: ["1/2 (half)", "1/6th", "1/20th", "Equal to Earth"],
+        correct: 1,
+        funFact: "If you weigh 60 kg on Earth, you'd feel like only 10 kg on the Moon and could jump 6 times higher!"
+      },
+      {
+        category: "Deep Space",
+        question: "Launched in 1977, which NASA probe is the farthest human-made object from Earth?",
+        options: ["Hubble", "Voyager 1", "James Webb", "Curiosity"],
+        correct: 1,
+        funFact: "Voyager 1 has entered interstellar space and carries the Golden Record with greetings in 55 languages!"
+      },
+      {
+        category: "Electricity",
+        question: "Which famous inventor championed Alternating Current (AC), which powers our wall outlets today?",
+        options: ["Nikola Tesla", "Thomas Edison", "Isaac Newton", "Alexander Graham Bell"],
+        correct: 0,
+        funFact: "AC electricity can easily step voltage up and down with transformers to travel long distances!"
+      }
+    ]
+  },
+
+  riddles: {
+    id: "riddles",
+    title: "Riddles & Wordplay",
+    audience: "All Ages",
+    badgeColor: "bg-violet-100 text-violet-800",
+    emoji: "🧩",
+    description: "Clever lateral-thinking riddles and trick questions for kids & adults alike!",
+    timeLimit: 22,
+    rounds: [
+      {
+        category: "Tech Riddle",
+        question: "I have keys that open no locks, space with no room, and you can enter without going inside. What am I?",
+        options: ["A piano", "A keyboard", "A map", "A safe"],
+        correct: 1,
+        funFact: "Spacebar, Enter key, and lots of keys that don't unlock any doors!"
+      },
+      {
+        category: "Classic Riddle",
+        question: "The more of this there is, the less you can see. What is it?",
+        options: ["Fog", "Darkness", "Mirror", "Dust"],
+        correct: 1,
+        funFact: "Complete darkness means zero light — nothing to see at all!"
+      },
+      {
+        category: "Everyday Object",
+        question: "What has a face and two hands, yet has no arms, legs, or smile?",
+        options: ["A statue", "A clock", "A robot", "A coin"],
+        correct: 1,
+        funFact: "An analog clock has a clock face plus hour and minute hands!"
       },
       {
         category: "Brain Teaser",
-        image: "images/puzzle-math-shapes.svg",
-        question: "Don't fall for the trap — what equals ?",
-        options: ["18", "28", "16", "24"],
-        correct: 0,
-        funFact: "Circle=10, Square=4, Triangle=2 -> 10 + 4×2 = 18."
-      },
-      {
-        category: "Movie Clue",
-        image: "images/clue-eega.svg",
-        question: "Tiny hero, big revenge — name the Telugu movie!",
-        options: ["Magadheera", "Eega", "Maryada Ramanna", "Vikramarkudu"],
+        question: "What gets wetter and wetter the more it dries?",
+        options: ["A sponge", "A towel", "Raincloud", "Soap"],
         correct: 1,
-        funFact: "Eega won two National Film Awards including Best Special Effects!"
+        funFact: "Every time a towel dries you off, it soaks up more water!"
       },
       {
-        category: "Space",
-        image: "images/puzzle-solar.svg",
-        question: "Name the planet pointed to by the blue arrow!",
-        options: ["Mars", "Saturn", "Jupiter", "Neptune"],
+        category: "Trick Question",
+        question: "If you drop a bright yellow hat into the Red Sea, what does it become?",
+        options: ["Orange", "Pink", "Wet", "Invisible"],
         correct: 2,
-        funFact: "Jupiter is the 5th planet from the Sun, right after the asteroid belt."
+        funFact: "Despite its name, the Red Sea is regular seawater — so the hat just gets wet!"
       },
       {
-        category: "Movie Clue",
-        image: "images/clue-pushpa.svg",
-        question: "Forest + Axe + Fire — which movie is this?",
-        options: ["Rangasthalam", "Pushpa: The Rise", "Dasara", "Kantara"],
+        category: "Calendar Trick",
+        question: "How many months of the year have 28 days?",
+        options: ["1 month", "2 months", "6 months", "All 12 months"],
+        correct: 3,
+        funFact: "February has ONLY 28 (or 29), while every single month has at least 28 days!"
+      },
+      {
+        category: "Travel Riddle",
+        question: "What can travel all around the world while staying stuck in a corner?",
+        options: ["A compass", "A postage stamp", "A spider", "A suitcase"],
         correct: 1,
-        funFact: "Allu Arjun won the National Film Award for Best Actor for Pushpa!"
+        funFact: "Stamps sit in the corner of an envelope and travel across continents!"
       },
       {
-        category: "Pattern",
-        image: "images/puzzle-sequence.svg",
-        question: "What number goes in the orange box?",
-        options: ["28", "30", "32", "36"],
+        category: "Nature Riddle",
+        question: "I speak without a mouth and hear without ears. I have no body, but come alive with wind. What am I?",
+        options: ["A shadow", "An echo", "A whistle", "Thunder"],
         correct: 1,
-        funFact: "Differences grow by +2 each step: +4, +6, +8, +10 -> 30."
+        funFact: "Shout across a valley or canyon and your echo answers right back!"
       },
       {
-        category: "Sports",
-        image: "images/puzzle-cricket.svg",
-        question: "How many legal balls make up one cricket over?",
-        options: ["4 balls", "5 balls", "6 balls", "8 balls"],
-        correct: 2,
-        funFact: "Six balls per over — and six runs if you clear the boundary on the full!"
+        category: "Barnyard Trick",
+        question: "A rooster lays an egg right on the pointed peak of a steep barn roof. Which side does the egg roll down?",
+        options: ["The left side", "The right side", "It stays balanced", "Neither — roosters don't lay eggs!"],
+        correct: 3,
+        funFact: "Only hens lay eggs — roosters just wake everyone up at sunrise!"
       },
       {
-        category: "Illusion",
-        image: "images/puzzle-optical-lines.svg",
-        question: "Trust your eyes or your ruler? Which line is longer?",
-        options: ["Top line", "Bottom line", "Exact same length", "Bottom is 2x longer"],
-        correct: 2,
-        funFact: "Both lines are identical — outward fins stretch our perception!"
+        category: "Object Riddle",
+        question: "What has one eye, yet cannot see a single thing?",
+        options: ["A cyclops", "A needle", "A potato", "A hurricane"],
+        correct: 1,
+        funFact: "Thread goes through the eye of a sewing needle — though hurricanes and potatoes have 'eyes' too, a needle has just ONE!"
+      },
+      {
+        category: "Math Trick",
+        question: "If there are 3 apples in a bowl and you take away 2, how many apples do YOU have?",
+        options: ["1 apple", "2 apples", "3 apples", "0 apples"],
+        correct: 1,
+        funFact: "There's 1 left in the bowl, and YOU hold the 2 apples you took!"
+      },
+      {
+        category: "Wordplay",
+        question: "Which English word is spelled \"incorrectly\" in almost every dictionary?",
+        options: ["Misspelled", "Incorrectly", "Awkward", "Weird"],
+        correct: 1,
+        funFact: "Literally I-N-C-O-R-R-E-C-T-L-Y!"
       }
     ]
   }
 };
-

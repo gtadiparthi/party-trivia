@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" rx="28" fill="#eef2ff"/>
+  <text x="400" y="54" text-anchor="middle" fill="#3730a3" font-family="system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="2">COUNT THE TRIANGLES</text>
+  <!-- Outer triangle divided into 3 sections from top apex: 3 + 2 + 1 = 6 triangles -->
+  <polygon points="400,85 160,340 640,340" fill="#c7d2fe" stroke="#312e81" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="400" y1="85" x2="320" y2="340" stroke="#312e81" stroke-width="7"/>
+  <line x1="400" y1="85" x2="480" y2="340" stroke="#312e81" stroke-width="7"/>
+  <text x="400" y="402" text-anchor="middle" fill="#1e293b" font-family="system-ui, sans-serif" font-size="24" font-weight="800">How many total triangles are in this figure?</text>
+</svg>
+

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" rx="28" fill="#020617"/>
+  <text x="400" y="54" text-anchor="middle" fill="#fde047" font-family="system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="2">SPACE ALIGNMENT</text>
+  <!-- Sun -->
+  <circle cx="135" cy="225" r="78" fill="#f59e0b"/>
+  <circle cx="135" cy="225" r="96" fill="#fbbf24" fill-opacity="0.25"/>
+  <text x="135" y="348" text-anchor="middle" fill="#fde68a" font-family="system-ui, sans-serif" font-size="20" font-weight="700">SUN</text>
+  <!-- Light rays -->
+  <line x1="230" y1="225" x2="365" y2="225" stroke="#fef08a" stroke-width="4" stroke-dasharray="10,8"/>
+  <!-- Moon directly between Sun and Earth -->
+  <circle cx="400" cy="225" r="24" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
+  <text x="400" y="282" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="20" font-weight="700">MOON</text>
+  <!-- Shadow cone onto Earth -->
+  <polygon points="418,207 625,212 625,238 418,243" fill="#334155" fill-opacity="0.65"/>
+  <!-- Earth -->
+  <circle cx="655" cy="225" r="46" fill="#2563eb"/>
+  <ellipse cx="645" cy="215" rx="18" ry="12" fill="#22c55e"/>
+  <ellipse cx="670" cy="240" rx="14" ry="10" fill="#22c55e"/>
+  <text x="655" y="305" text-anchor="middle" fill="#93c5fd" font-family="system-ui, sans-serif" font-size="20" font-weight="700">EARTH</text>
+  <text x="400" y="406" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">When the Moon blocks the Sun like this, what happens?</text>
+</svg>
+

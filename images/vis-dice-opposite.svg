@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" rx="28" fill="#1e293b"/>
+  <text x="400" y="54" text-anchor="middle" fill="#a5b4fc" font-family="system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="2">DICE LOGIC</text>
+  <!-- Die face showing 4 pips -->
+  <rect x="285" y="95" width="230" height="230" rx="34" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
+  <circle cx="345" cy="155" r="22" fill="#dc2626"/>
+  <circle cx="455" cy="155" r="22" fill="#dc2626"/>
+  <circle cx="345" cy="265" r="22" fill="#dc2626"/>
+  <circle cx="455" cy="265" r="22" fill="#dc2626"/>
+  <text x="400" y="382" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="22" font-weight="800">Opposite faces on a standard die add up to 7.</text>
+  <text x="400" y="416" text-anchor="middle" fill="#fde047" font-family="system-ui, sans-serif" font-size="22" font-weight="800">What number is on the side opposite 4?</text>
+</svg>
+

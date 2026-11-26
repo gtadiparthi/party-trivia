@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="65%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" rx="28" fill="url(#sky)"/>
+  <!-- Reflecting pool -->
+  <rect x="0" y="340" width="800" height="110" fill="#0f172a"/>
+  <rect x="330" y="345" width="140" height="55" fill="#38bdf8" fill-opacity="0.35"/>
+  <!-- Taj Mahal silhouette -->
+  <g fill="#f8fafc">
+    <!-- Plinth -->
+    <rect x="190" y="318" width="420" height="22" rx="3"/>
+    <!-- 4 Minarets -->
+    <rect x="206" y="195" width="16" height="123"/>
+    <ellipse cx="214" cy="188" rx="10" ry="12"/>
+    <rect x="242" y="218" width="12" height="100"/>
+    <ellipse cx="248" cy="212" rx="8" ry="10"/>
+    <rect x="546" y="218" width="12" height="100"/>
+    <ellipse cx="552" cy="212" rx="8" ry="10"/>
+    <rect x="578" y="195" width="16" height="123"/>
+    <ellipse cx="586" cy="188" rx="10" ry="12"/>
+    <!-- Main building -->
+    <rect x="285" y="210" width="230" height="108"/>
+    <!-- Side domes -->
+    <path d="M300 210 Q325 162 350 210 Z"/>
+    <path d="M450 210 Q475 162 500 210 Z"/>
+    <!-- Central onion dome -->
+    <rect x="358" y="178" width="84" height="32"/>
+    <path d="M352 180 C342 130 385 98 400 72 C415 98 458 130 448 180 Z"/>
+    <line x1="400" y1="52" x2="400" y2="75" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Grand central arch -->
+  <path d="M366 318 L366 250 Q400 212 434 250 L434 318 Z" fill="#cbd5e1"/>
+  <path d="M310 318 L310 272 Q325 252 340 272 L340 318 Z" fill="#cbd5e1"/>
+  <path d="M460 318 L460 272 Q475 252 490 272 L490 318 Z" fill="#cbd5e1"/>
+  <text x="400" y="422" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="800">Which Wonder of the World is this?</text>
+</svg>
+

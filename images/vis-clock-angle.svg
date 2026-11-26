@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" rx="28" fill="#0f172a"/>
+  <text x="400" y="52" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="2">CLOCK ANGLE PUZZLE</text>
+  <!-- Clock face -->
+  <circle cx="400" cy="220" r="135" fill="#ffffff" stroke="#38bdf8" stroke-width="10"/>
+  <!-- 12, 3, 6, 9 markers -->
+  <text x="400" y="116" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="26" font-weight="900">12</text>
+  <text x="508" y="229" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="26" font-weight="900">3</text>
+  <text x="400" y="338" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="26" font-weight="900">6</text>
+  <text x="292" y="229" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="26" font-weight="900">9</text>
+  <!-- Minute hand pointing to 12 -->
+  <line x1="400" y1="220" x2="400" y2="128" stroke="#4f46e5" stroke-width="8" stroke-linecap="round"/>
+  <!-- Hour hand pointing to 3 -->
+  <line x1="400" y1="220" x2="482" y2="220" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/>
+  <!-- Right angle arc hint -->
+  <path d="M400 185 A35 35 0 0 1 435 220" fill="none" stroke="#f59e0b" stroke-width="5"/>
+  <circle cx="400" cy="220" r="10" fill="#0f172a"/>
+  <text x="400" y="408" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">At 3:00, what angle is between the hands?</text>
+</svg>
+
