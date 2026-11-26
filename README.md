@@ -85,3 +85,11 @@ Open `games.js` and edit `GAME_PACKS`. You can mix **text-only** rounds and **im
 - **Host URL:** https://gtadiparthi.github.io/party-trivia/?view=host
 
 Push any edits on `main` (`git push origin main`) and GitHub Pages updates automatically.
+
+The host lobby shows a QR code for the player URL (`images/join-qr.svg`). It only appears when the host
+page is opened from the URL in `JOIN_QR_URL` in `index.html`. If the site ever moves, update that constant
+and regenerate the image:
+
+```bash
+npx qrcode@1.5.4 -o images/join-qr.svg "https://gtadiparthi.github.io/party-trivia/"
+```
