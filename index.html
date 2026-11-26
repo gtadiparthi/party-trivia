@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Party Trivia Night! 🎉</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="games.js"></script>
@@ -425,9 +425,11 @@ function getOptionOrder(q, state = gameState) {
   return valid ? order : identity;
 }
 
+// Player entries come from the shared database, which anyone can write to. Coerce names to text and
+// scores to numbers here, since the leaderboards insert these values into HTML.
 function sortedLeaderboard() {
   return Object.entries(players)
-    .map(([id, p]) => ({ id, name: p.name, score: p.score || 0 }))
+    .map(([id, p]) => ({ id, name: String(p.name ?? ""), score: Number(p.score) || 0 }))
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 }
 
@@ -1030,7 +1032,7 @@ function revealAnswer() {
         Object.entries(votes).forEach(([pid, v]) => {
           if (v.choice !== q.correct || !players[pid] || !isOnTime(v, startAt, limit)) return;
           const pts = computePoints(v.answeredAt, startAt, limit);
-          updates[`${pid}/score`] = (players[pid].score || 0) + pts;
+          updates[`${pid}/score`] = (Number(players[pid].score) || 0) + pts;
         });
         return Object.keys(updates).length ? playersRef.update(updates) : null;
       });

@@ -52,7 +52,7 @@ Because it lives under `game/`, it works immediately with your existing Firebase
 ## Test Locally
 
 ```bash
-cd /Users/gopal/code/community/party-trivia
+cd party-trivia
 python3 -m http.server 8000
 ```
 
