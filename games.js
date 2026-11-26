@@ -10,6 +10,9 @@
  *   emoji:       Icon shown on cards
  *   description: 1-line summary
  *   timeLimit:   Seconds for the countdown & speed bonus (default 20)
+ *
+ * Each round's `correct` is the index into its own `options` list. The app shuffles the options
+ * on screen every round, so write them in whatever order reads best.
  */
 const GAME_PACKS = {
   tollywood: {

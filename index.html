@@ -34,7 +34,9 @@
     appId: "1:831212149960:web:43d551d4a78707525f19fd"
   };
 
-  const SCORING = { BASE: 100, MAX_BONUS: 100, DEFAULT_TIME_LIMIT_SEC: 20 };
+  // LATE_GRACE_MS: answers stamped by the server up to this long after the countdown still count,
+  // to absorb network lag for a tap made at the last second.
+  const SCORING = { BASE: 100, MAX_BONUS: 100, DEFAULT_TIME_LIMIT_SEC: 20, LATE_GRACE_MS: 1500 };
   const GAME_PATH = "game/party_trivia";
 </script>
 
@@ -103,6 +105,12 @@
       <div class="text-4xl mb-2">🔒</div>
       <p class="text-lg font-extrabold">Answer locked in!</p>
       <p id="p-locked-choice" class="text-slate-500 text-sm mt-1"></p>
+    </div>
+
+    <div id="p-timeup" class="hidden text-center bg-white rounded-2xl shadow-lg p-6 mt-3 pop">
+      <div class="text-4xl mb-2">⏰</div>
+      <p class="text-lg font-extrabold">Time's up!</p>
+      <p class="text-slate-500 text-sm mt-1">Watch the big screen for the answer…</p>
     </div>
   </div>
 
@@ -231,15 +239,17 @@
         <div id="h-option-preview" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Live Votes Chart -->
+      <!-- Answer count only: per-option picks stay hidden until the reveal so nobody can copy the crowd -->
       <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-extrabold text-lg">Live Responses</h3>
-          <span class="font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full text-sm">
-            <span id="h-vote-count">0</span> / <span id="h-vote-total">0</span> voted
-          </span>
+        <h3 class="font-extrabold text-lg mb-4">Answers In</h3>
+        <p class="text-center font-extrabold text-indigo-700">
+          <span id="h-vote-count" class="text-6xl">0</span>
+          <span class="text-3xl text-slate-400">/ <span id="h-vote-total">0</span></span>
+        </p>
+        <div class="w-full bg-slate-100 rounded-full h-4 mt-4 overflow-hidden">
+          <div id="h-vote-bar" class="bar bg-indigo-500 h-4 rounded-full" style="width:0%"></div>
         </div>
-        <div id="h-chart" class="space-y-4"></div>
+        <p class="text-center text-slate-500 text-sm mt-3">Picks stay hidden until the reveal.</p>
         <button id="h-reveal-btn"
           class="w-full mt-6 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xl rounded-xl py-4 shadow transition">
           Reveal Answer ✨
@@ -375,6 +385,38 @@ function computePoints(answeredAt, startAt, timeLimitSec) {
   return SCORING.BASE + bonus;
 }
 
+// A vote counts only if the server received it before the countdown ended (plus LATE_GRACE_MS).
+function isOnTime(vote, startAt, timeLimitSec) {
+  if (!startAt) return true;
+  return (vote.answeredAt || startAt) <= startAt + timeLimitSec * 1000 + SCORING.LATE_GRACE_MS;
+}
+
+function secondsLeft(startAt, timeLimitSec) {
+  if (!startAt) return timeLimitSec;
+  const elapsed = Math.max(0, (Date.now() + serverOffsetMs - startAt) / 1000);
+  return Math.max(0, timeLimitSec - elapsed);
+}
+
+// The host shuffles each round's options and stores the order in state, so the TV and every phone
+// show the same layout. order[slot] is an index into q.options; votes store that original index,
+// so `correct` in games.js never changes.
+function shuffledOrder(n) {
+  const order = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+function getOptionOrder(q, state = gameState) {
+  const identity = [...Array(q.options.length).keys()];
+  const order = state && Array.isArray(state.order) ? state.order : null;
+  const valid = order && order.length === identity.length &&
+    [...order].sort((a, b) => a - b).every((v, i) => v === i);
+  return valid ? order : identity;
+}
+
 function sortedLeaderboard() {
   return Object.entries(players)
     .map(([id, p]) => ({ id, name: p.name, score: p.score || 0 }))
@@ -441,10 +483,9 @@ function sfxGameOver() {
 ====================================================================== */
 function updateTimerUI(timerEl, barEl, startAt, timeLimitSec) {
   if (!startAt) return timeLimitSec;
-  const serverNow = Date.now() + serverOffsetMs;
-  const elapsed = Math.max(0, (serverNow - startAt) / 1000);
-  const remaining = Math.max(0, Math.ceil(timeLimitSec - elapsed));
-  const pct = Math.max(0, Math.min(100, ((timeLimitSec - elapsed) / timeLimitSec) * 100));
+  const left = secondsLeft(startAt, timeLimitSec);
+  const remaining = Math.ceil(left);
+  const pct = Math.min(100, (left / timeLimitSec) * 100);
 
   timerEl.textContent = remaining;
   barEl.style.width = `${pct}%`;
@@ -460,7 +501,7 @@ function updateTimerUI(timerEl, barEl, startAt, timeLimitSec) {
 playersRef.on("value", (snap) => {
   players = snap.val() || {};
   if (isHost) renderHost();
-  else renderPlayerScorePanel();
+  else syncPlayerIdentity();
 });
 
 stateRef.on("value", (snap) => {
@@ -483,21 +524,26 @@ if (!isHost) {
 
   $("p-join-btn").addEventListener("click", joinGame);
   $("p-name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") joinGame(); });
+}
 
-  if (playerId) {
-    playersRef.child(playerId).once("value").then((snap) => {
-      if (!snap.exists()) {
-        playerId = null;
-        playerName = null;
-        localStorage.removeItem("pt_playerId");
-        localStorage.removeItem("pt_playerName");
-        renderPlayer();
-      } else {
-        playerName = snap.val().name || playerName;
-        renderPlayerScorePanel();
-      }
-    });
+// Runs on every players update. If this phone's saved player is gone (the host's Full Reset
+// removes everyone), forget it and show the join screen, with the old name filled in.
+// Otherwise the phone would keep saying "You're in!" while its answers could never score.
+function syncPlayerIdentity() {
+  if (playerId && !players[playerId]) {
+    const oldName = playerName;
+    playerId = null;
+    playerName = null;
+    votedKey = null;
+    lastRenderedPlayerKey = null;
+    localStorage.removeItem("pt_playerId");
+    localStorage.removeItem("pt_playerName");
+    if (oldName) $("p-name-input").value = oldName;
+    renderPlayer();
+    return;
   }
+  if (playerId) playerName = players[playerId].name || playerName;
+  renderPlayerScorePanel();
 }
 
 function joinGame() {
@@ -593,10 +639,18 @@ function renderPlayerQuestion(pack, round) {
   $("p-question-text").textContent = q.question;
 
   const limit = getTimeLimit(pack, q);
+  const timeIsUp = () => secondsLeft(gameState.questionStartAt, limit) <= 0;
+  const closeIfTimeUp = () => {
+    if (lastRenderedPlayerKey === roundKey && votedKey !== roundKey && timeIsUp()) {
+      $("p-options").innerHTML = "";
+      show("p-timeup");
+    }
+  };
   stopPlayerTimer();
   updateTimerUI($("p-timer"), $("p-timer-bar"), gameState.questionStartAt, limit);
   playerTimerInterval = setInterval(() => {
     updateTimerUI($("p-timer"), $("p-timer-bar"), gameState.questionStartAt, limit);
+    closeIfTimeUp();
   }, 250);
 
   show("p-question");
@@ -607,22 +661,33 @@ function renderPlayerQuestion(pack, round) {
   const optionsEl = $("p-options");
   optionsEl.innerHTML = "";
   hide("p-locked");
+  hide("p-timeup");
 
   votesRef.child(`${round}/${playerId}`).once("value").then((snap) => {
+    if (lastRenderedPlayerKey !== roundKey) return; // the host moved on while this was loading
     if (snap.exists() || votedKey === roundKey) {
+      votedKey = roundKey;
       const existing = snap.val();
       optionsEl.innerHTML = "";
+      hide("p-timeup");
       $("p-locked-choice").textContent = existing && q.options[existing.choice]
         ? `You picked: ${q.options[existing.choice]}`
         : "Fingers crossed…";
       show("p-locked");
       return;
     }
-    q.options.forEach((opt, i) => {
+    if (timeIsUp()) {
+      closeIfTimeUp();
+      return;
+    }
+    getOptionOrder(q).forEach((optIdx, slot) => {
+      const opt = q.options[optIdx];
       const btn = document.createElement("button");
-      btn.className = `${OPTION_STYLES[i].color} text-white font-bold text-base rounded-xl py-4 px-4 shadow flex items-center gap-3 text-left active:scale-[0.98] transition`;
-      btn.innerHTML = `<span class="text-xl shrink-0">${OPTION_STYLES[i].shape}</span><span class="leading-snug">${escapeHtml(opt)}</span>`;
-      btn.addEventListener("click", () => castVote(round, i, roundKey, opt));
+      btn.className = `${OPTION_STYLES[slot].color} text-white font-bold text-base rounded-xl py-4 px-4 shadow flex items-center gap-3 text-left active:scale-[0.98] transition`;
+      btn.innerHTML = `<span class="text-xl shrink-0">${OPTION_STYLES[slot].shape}</span><span class="leading-snug">${escapeHtml(opt)}</span>`;
+      btn.addEventListener("click", () => {
+        if (!timeIsUp()) castVote(round, optIdx, roundKey, opt);
+      });
       optionsEl.appendChild(btn);
     });
   });
@@ -650,14 +715,21 @@ function renderPlayerReveal(pack, round) {
     const card = $("p-result-card");
     const correctName = q.options[q.correct];
     const limit = getTimeLimit(pack, q);
+    const startAt = gameState.questionStartAt || 0;
 
-    if (vote && vote.choice === q.correct) {
-      const pts = computePoints(vote.answeredAt, gameState.questionStartAt || 0, limit);
+    if (vote && vote.choice === q.correct && isOnTime(vote, startAt, limit)) {
+      const pts = computePoints(vote.answeredAt, startAt, limit);
       card.className = "rounded-2xl shadow-lg p-6 text-white bg-emerald-500";
       $("p-result-emoji").textContent = "🎉";
       $("p-result-text").textContent = "Correct!";
       $("p-result-points").textContent = `+${pts} pts`;
       $("p-result-answer").textContent = `Answer: ${correctName}`;
+    } else if (vote && vote.choice === q.correct) {
+      card.className = "rounded-2xl shadow-lg p-6 text-white bg-slate-500";
+      $("p-result-emoji").textContent = "⏰";
+      $("p-result-text").textContent = "Right answer, too late!";
+      $("p-result-points").textContent = "+0 pts";
+      $("p-result-answer").textContent = "Your answer reached the game after time ran out.";
     } else if (vote) {
       card.className = "rounded-2xl shadow-lg p-6 text-white bg-rose-500";
       $("p-result-emoji").textContent = "😅";
@@ -854,10 +926,10 @@ function renderHostQuestion(pack, round) {
   }
   $("h-question-text").textContent = q.question;
 
-  $("h-option-preview").innerHTML = q.options.map((opt, i) => `
-    <div class="${OPTION_STYLES[i].bgSolid} text-white rounded-xl px-4 py-3.5 font-bold flex items-center gap-3 shadow">
-      <span class="text-xl">${OPTION_STYLES[i].shape}</span>
-      <span class="text-base leading-snug">${escapeHtml(opt)}</span>
+  $("h-option-preview").innerHTML = getOptionOrder(q).map((optIdx, slot) => `
+    <div class="${OPTION_STYLES[slot].bgSolid} text-white rounded-xl px-4 py-3.5 font-bold flex items-center gap-3 shadow">
+      <span class="text-xl">${OPTION_STYLES[slot].shape}</span>
+      <span class="text-base leading-snug">${escapeHtml(q.options[optIdx])}</span>
     </div>`).join("");
 
   const roundSoundKey = `${pack.id}:${round}:${gameState.questionStartAt}`;
@@ -869,7 +941,7 @@ function renderHostQuestion(pack, round) {
 
   attachVotesListener(pack, round);
   startHostTimer(getTimeLimit(pack, q));
-  renderHostChart(q, $("h-chart"), false);
+  renderHostAnswerCount();
 }
 
 function attachVotesListener(pack, round) {
@@ -879,10 +951,8 @@ function attachVotesListener(pack, round) {
   votesListenerRound = `${pack.id}:${round}`;
   votesRef.child(String(round)).on("value", (snap) => {
     currentVotes = snap.val() || {};
-    const activePack = getActivePack();
-    const q = activePack.rounds[round];
-    if (q && gameState && gameState.status === "question" && gameState.round === round) {
-      renderHostChart(q, $("h-chart"), false);
+    if (gameState && gameState.status === "question" && gameState.round === round) {
+      renderHostAnswerCount();
     }
   });
 }
@@ -895,30 +965,13 @@ function stopVotesListener() {
   }
 }
 
-function renderHostChart(q, container, showCorrect) {
-  const counts = [0, 0, 0, 0];
-  Object.values(currentVotes).forEach((v) => {
-    if (counts[v.choice] !== undefined) counts[v.choice]++;
-  });
-  const total = counts.reduce((a, b) => a + b, 0);
+// While a question is open the TV shows only how many players have answered, not what they picked.
+function renderHostAnswerCount() {
   const playerCount = Object.keys(players).length;
-  $("h-vote-count").textContent = total;
+  const answered = Object.keys(currentVotes).filter((pid) => players[pid]).length;
+  $("h-vote-count").textContent = answered;
   $("h-vote-total").textContent = playerCount;
-
-  container.innerHTML = q.options.map((opt, i) => {
-    const pct = total ? Math.round((counts[i] / total) * 100) : 0;
-    const isCorrect = showCorrect && i === q.correct;
-    return `
-      <div>
-        <div class="flex justify-between text-sm font-bold mb-1 gap-2">
-          <span class="truncate">${OPTION_STYLES[i].shape} ${escapeHtml(opt)} ${isCorrect ? "✅" : ""}</span>
-          <span class="shrink-0">${counts[i]}</span>
-        </div>
-        <div class="w-full bg-slate-100 rounded-full h-5 overflow-hidden">
-          <div class="bar ${BAR_COLORS[i]} h-5 rounded-full ${isCorrect ? "ring-4 ring-emerald-300" : ""}" style="width:${pct}%"></div>
-        </div>
-      </div>`;
-  }).join("");
+  $("h-vote-bar").style.width = `${playerCount ? Math.round((answered / playerCount) * 100) : 0}%`;
 }
 
 function startHostTimer(timeLimitSec) {
@@ -942,9 +995,11 @@ function stopHostTimer() {
   }
 }
 
-function startRound(round) {
-  const pack = getActivePack();
-  stateRef.set({ status: "question", packId: pack.id, round, questionStartAt: TS });
+function startRound(round, packId = getActivePack().id) {
+  const q = GAME_PACKS[packId].rounds[round];
+  return stateRef.set({
+    status: "question", packId, round, questionStartAt: TS, order: shuffledOrder(q.options.length)
+  });
 }
 
 function revealAnswer() {
@@ -962,7 +1017,7 @@ function revealAnswer() {
         const startAt = gameState.questionStartAt || 0;
         const updates = {};
         Object.entries(votes).forEach(([pid, v]) => {
-          if (v.choice !== q.correct || !players[pid]) return;
+          if (v.choice !== q.correct || !players[pid] || !isOnTime(v, startAt, limit)) return;
           const pts = computePoints(v.answeredAt, startAt, limit);
           updates[`${pid}/score`] = (players[pid].score || 0) + pts;
         });
@@ -1001,21 +1056,24 @@ function renderHostReveal(pack, round) {
 
   votesRef.child(String(round)).once("value").then((snap) => {
     currentVotes = snap.val() || {};
-    const counts = [0, 0, 0, 0];
+    const counts = q.options.map(() => 0); // indexed by original option, like votes
     Object.values(currentVotes).forEach((v) => {
       if (counts[v.choice] !== undefined) counts[v.choice]++;
     });
     const total = counts.reduce((a, b) => a + b, 0) || 1;
-    $("h-reveal-chart").innerHTML = q.options.map((opt, i) => `
+    $("h-reveal-chart").innerHTML = getOptionOrder(q).map((optIdx, slot) => {
+      const isCorrect = optIdx === q.correct;
+      return `
       <div class="flex items-center gap-2 text-sm">
-        <span class="w-40 truncate font-bold ${i === q.correct ? "text-emerald-600" : "text-slate-600"}">
-          ${OPTION_STYLES[i].shape} ${escapeHtml(opt)} ${i === q.correct ? "✅" : ""}
+        <span class="w-40 truncate font-bold ${isCorrect ? "text-emerald-600" : "text-slate-600"}">
+          ${OPTION_STYLES[slot].shape} ${escapeHtml(q.options[optIdx])} ${isCorrect ? "✅" : ""}
         </span>
         <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden">
-          <div class="bar ${BAR_COLORS[i]} h-4" style="width:${Math.round((counts[i] / total) * 100)}%"></div>
+          <div class="bar ${BAR_COLORS[slot]} h-4" style="width:${Math.round((counts[optIdx] / total) * 100)}%"></div>
         </div>
-        <span class="w-8 text-right font-bold">${counts[i]}</span>
-      </div>`).join("");
+        <span class="w-8 text-right font-bold">${counts[optIdx]}</span>
+      </div>`;
+    }).join("");
   });
 
   renderBoard($("h-leaderboard"), sortedLeaderboard().slice(0, 10), false);
@@ -1098,7 +1156,7 @@ function replayCurrentPack(packId) {
   stopVotesListener();
   stopHostTimer();
   resetScoresKeepPlayers()
-    .then(() => stateRef.set({ status: "question", packId: packId || DEFAULT_PACK_ID, round: 0, questionStartAt: TS }))
+    .then(() => startRound(0, packId || DEFAULT_PACK_ID))
     .catch((err) => alert("Error replaying pack: " + err.message));
 }
 

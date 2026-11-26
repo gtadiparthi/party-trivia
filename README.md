@@ -3,7 +3,9 @@
 A Kahoot-style real-time party trivia app built with static HTML/JS + Firebase Realtime Database + GitHub Pages.
 
 - **Players:** open the site URL on their phone, type their name, and answer with 4 colored shape buttons.
-- **Host:** open `?view=host` on a TV / laptop / shared screen to pick a trivia pack, watch live vote bars, reveal answers + fun facts, and crown winners on the podium.
+- **Host:** open `?view=host` on a TV / laptop / shared screen to pick a trivia pack, watch answers come in, reveal answers + fun facts with the vote breakdown, and crown winners on the podium.
+
+Fair-play rules built in: answer options are shuffled every round, the TV shows only *how many* players have answered until the reveal, and phones stop taking answers when the timer hits 0.
 
 ---
 
@@ -69,7 +71,7 @@ Open `games.js` and edit `GAME_PACKS`. You can mix **text-only** rounds and **im
   image: "images/our-trip.jpg", // optional — omit for text-only questions
   question: "Where was this photo taken?",
   options: ["Goa", "Araku Valley", "Munnar", "Coorg"],
-  correct: 1, // 0-3
+  correct: 1, // 0-3, index in the options list above (options are shuffled on screen each round)
   funFact: "Optional 1-liner shown on the reveal screen!"
 }
 ```
