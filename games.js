@@ -51,7 +51,7 @@ const GAME_PACKS = {
         question: "In the 1957 classic Mayabazar, who played the legendary role of Ghatotkacha?",
         options: ["N. T. Rama Rao", "Akkineni Nageswara Rao", "S. V. Ranga Rao", "Gummadi"],
         correct: 2,
-        funFact: "\"Aha naa pelliyanta!\" — S. V. Ranga Rao's portrayal of Ghatotkacha remains unforgettable."
+        funFact: "S. V. Ranga Rao's Ghatotkacha devouring the wedding feast in the song \"Vivaha Bhojanambu\" is one of Telugu cinema's most loved scenes!"
       },
       {
         category: "2000s Favorite",
@@ -62,7 +62,7 @@ const GAME_PACKS = {
       },
       {
         category: "Iconic Dialogue",
-        question: "Which movie gave us the famous dialogue: \"Okkasari commit ayithe naa maata nene vinalenu\"?",
+        question: "Which movie gave us the famous dialogue: \"Okkasari commit ayithe naa maata nene vinanu\"?",
         options: ["Okkadu", "Dookudu", "Pokiri", "Businessman"],
         correct: 2,
         funFact: "Puri Jagannadh's Pokiri (2006) ran in theaters for well over a year and became an industry hit."
@@ -286,7 +286,7 @@ const GAME_PACKS = {
       {
         category: "Indian Landmarks",
         image: "images/landmark-charminar.svg",
-        question: "Name this iconic four-minaret monument!",
+        question: "Name this iconic Indian monument!",
         options: [
           "Taj Mahal (Agra)",
           "Charminar (Hyderabad)",
@@ -444,7 +444,7 @@ const GAME_PACKS = {
       {
         category: "Movie Clue",
         image: "images/vis-rebus-frozen.svg",
-        question: "Ice magic + sisters + Olaf — name this blockbuster!",
+        question: "Ice magic + royal sisters + a talking snowman — name this blockbuster!",
         options: ["Tangled", "Moana", "Frozen", "Brave"],
         correct: 2,
         funFact: "\"Let It Go\" won the Academy Award for Best Original Song!"
@@ -516,10 +516,10 @@ const GAME_PACKS = {
       },
       {
         category: "Street Food",
-        question: "What is crispy, hollow \"Pani Puri\" commonly called in Bengal and parts of East India?",
+        question: "What is crispy, hollow \"Pani Puri\" called in Kolkata and across West Bengal?",
         options: ["Gupchup", "Puchka", "Batasha", "Chaat"],
         correct: 1,
-        funFact: "In North India it's Golgappa, in Odisha/Telangana often Gupchup, and in Kolkata it's Puchka!"
+        funFact: "In North India it's Golgappa, in Odisha it's Gupchup, and in Kolkata it's Puchka!"
       },
       {
         category: "Classical Dance",
@@ -636,7 +636,7 @@ const GAME_PACKS = {
         question: "Who won two Academy Awards in 2009 for Slumdog Millionaire (Best Original Score & \"Jai Ho\")?",
         options: ["A. R. Rahman", "Ilaiyaraaja", "Amit Trivedi", "Shankar-Ehsaan-Loy"],
         correct: 0,
-        funFact: "A. R. Rahman also scored unforgettable Telugu hits like Ye Maaya Chesave, Roja (dubbed), and Komaram Puli!"
+        funFact: "A. R. Rahman also scored Telugu films like Komaram Puli, and his debut film Roja was a smash hit in Telugu too!"
       },
       {
         category: "Viral Sensation",
@@ -650,7 +650,7 @@ const GAME_PACKS = {
         question: "Which celebrated playback singer is called the \"Nightingale of South India\" and has won 6 National Film Awards?",
         options: ["S. Janaki", "P. Susheela", "K. S. Chithra", "Shreya Ghoshal"],
         correct: 2,
-        funFact: "K. S. Chithra has sung thousands of beloved Telugu melodies from Padaharella Vayasu era hits to modern classics!"
+        funFact: "K. S. Chithra has sung in many Indian languages and was awarded the Padma Bhushan in 2021!"
       },
       {
         category: "Mass & Melody",
@@ -829,7 +829,7 @@ const GAME_PACKS = {
       {
         category: "Classic Riddle",
         question: "The more of this there is, the less you can see. What is it?",
-        options: ["Fog", "Darkness", "Mirror", "Dust"],
+        options: ["Candles", "Darkness", "Mirrors", "Windows"],
         correct: 1,
         funFact: "Complete darkness means zero light — nothing to see at all!"
       },
@@ -843,7 +843,7 @@ const GAME_PACKS = {
       {
         category: "Brain Teaser",
         question: "What gets wetter and wetter the more it dries?",
-        options: ["A sponge", "A towel", "Raincloud", "Soap"],
+        options: ["An umbrella", "A towel", "Raincloud", "Soap"],
         correct: 1,
         funFact: "Every time a towel dries you off, it soaks up more water!"
       },
@@ -885,9 +885,9 @@ const GAME_PACKS = {
       {
         category: "Object Riddle",
         question: "What has one eye, yet cannot see a single thing?",
-        options: ["A cyclops", "A needle", "A potato", "A hurricane"],
+        options: ["A cyclops", "A needle", "A potato", "A pirate"],
         correct: 1,
-        funFact: "Thread goes through the eye of a sewing needle — though hurricanes and potatoes have 'eyes' too, a needle has just ONE!"
+        funFact: "Thread goes through the eye of a sewing needle! A cyclops and a pirate can both see, and a potato has lots of eyes."
       },
       {
         category: "Math Trick",

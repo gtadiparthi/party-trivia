@@ -17,7 +17,7 @@
   <text x="515" y="230" text-anchor="middle" fill="#fde047" font-family="system-ui, sans-serif" font-size="48" font-weight="900">+</text>
   <rect x="540" y="105" width="190" height="230" rx="24" fill="#ffffff" fill-opacity="0.14" stroke="#bae6fd" stroke-width="2"/>
   <text x="635" y="235" text-anchor="middle" font-size="100">☃️</text>
-  <text x="635" y="305" text-anchor="middle" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="20" font-weight="700">OLAF</text>
-  <text x="400" y="400" text-anchor="middle" fill="#f0f9ff" font-family="system-ui, sans-serif" font-size="22" font-weight="700">"Let It Go!" — Guess the movie!</text>
+  <text x="635" y="305" text-anchor="middle" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="20" font-weight="700">SNOWMAN</text>
+  <text x="400" y="400" text-anchor="middle" fill="#f0f9ff" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Guess this Disney blockbuster!</text>
 </svg>
 

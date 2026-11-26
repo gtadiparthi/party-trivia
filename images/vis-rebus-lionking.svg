@@ -9,7 +9,7 @@
   <text x="400" y="68" text-anchor="middle" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="2">MOVIE EMOJI CLUE</text>
   <rect x="70" y="105" width="190" height="230" rx="24" fill="#ffffff" fill-opacity="0.14" stroke="#fde68a" stroke-width="2"/>
   <text x="165" y="235" text-anchor="middle" font-size="105">🦁</text>
-  <text x="165" y="305" text-anchor="middle" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="20" font-weight="700">SIMBA</text>
+  <text x="165" y="305" text-anchor="middle" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="20" font-weight="700">CUB</text>
   <text x="290" y="230" text-anchor="middle" fill="#fef08a" font-family="system-ui, sans-serif" font-size="48" font-weight="900">+</text>
   <rect x="315" y="105" width="170" height="230" rx="24" fill="#ffffff" fill-opacity="0.14" stroke="#fde68a" stroke-width="2"/>
   <text x="400" y="235" text-anchor="middle" font-size="100">👑</text>
@@ -17,7 +17,7 @@
   <text x="515" y="230" text-anchor="middle" fill="#fef08a" font-family="system-ui, sans-serif" font-size="48" font-weight="900">+</text>
   <rect x="540" y="105" width="190" height="230" rx="24" fill="#ffffff" fill-opacity="0.14" stroke="#fde68a" stroke-width="2"/>
   <text x="635" y="235" text-anchor="middle" font-size="100">🌅</text>
-  <text x="635" y="305" text-anchor="middle" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="20" font-weight="700">PRIDE ROCK</text>
+  <text x="635" y="305" text-anchor="middle" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="20" font-weight="700">SAVANNA</text>
   <text x="400" y="400" text-anchor="middle" fill="#fffbeb" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Name this beloved Disney animated classic!</text>
 </svg>
 
